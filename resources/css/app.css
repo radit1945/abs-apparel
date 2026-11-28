@@ -6,6 +6,37 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif;
+
+    --color-brand: #991B1B;
+    --color-brand-hover: #B91C1C;
+    --color-brand-text: #EF4444;
+    --color-brand-muted: #7F1D1D;
+
+    --color-obsidian: #0B0B0D;
+    --color-surface: #111114;
+    --color-panel: #16161B;
+    --color-panel-hover: #1C1C22;
+    --color-ink: #F4F4F5;
+    --color-ink-muted: #A1A1AA;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        color-scheme: dark;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        color: var(--color-ink);
+        background-color: var(--color-obsidian);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+}
+
+.font-display {
+    font-family: var(--font-display);
 }

@@ -2,38 +2,53 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Order;
-use App\Models\Product; 
+use App\Models\Product;
 use App\Models\Setting;
+use Illuminate\Http\Request;
 
 class FrontController extends Controller
 {
-    public function index() 
+    public function index()
     {
-        $products = Product::all();
-        
+        $products = Product::orderBy('created_at', 'desc')->get();
+
         $heroBannerSetting = Setting::where('key', 'hero_banner')->first();
         $heroBanner = $heroBannerSetting ? $heroBannerSetting->value : null;
+        $productionSteps = Order::PRODUCTION_STEPS;
 
-        return view('welcome', compact('products', 'heroBanner'));
+        return view('welcome', compact('products', 'heroBanner', 'productionSteps'));
     }
 
-    public function tracking()
+    public function tracking(Request $request)
     {
-        return view('tracking');
+        $searchKey = trim((string) ($request->query('resi') ?? $request->query('order_number') ?? ''));
+        $order = null;
+        $notFoundError = null;
+
+        if ($searchKey !== '') {
+            $order = Order::where('order_number', $searchKey)->first();
+
+            if (!$order) {
+                $notFoundError = 'Nomor Pesanan / Resi "' . $searchKey . '" tidak ditemukan.';
+            }
+        }
+
+        $productionSteps = Order::PRODUCTION_STEPS;
+
+        return view('tracking', compact('order', 'searchKey', 'notFoundError', 'productionSteps'));
     }
 
     public function cekTracking(Request $request)
     {
-        $searchKey = $request->input('order_number') ?? $request->input('resi');
-        
-        $order = Order::where('order_number', $searchKey)->first();
-        
-        if(!$order) {
-            return back()->with('error', 'Nomor Pesanan / Resi tidak ditemukan!');
+        $searchKey = trim((string) ($request->input('order_number') ?? $request->input('resi') ?? ''));
+
+        if ($searchKey === '') {
+            return redirect()
+                ->route('tracking')
+                ->with('error', 'Masukkan nomor pesanan atau resi terlebih dahulu.');
         }
 
-        return view('tracking', compact('order'));
+        return redirect()->route('tracking', ['resi' => $searchKey]);
     }
 }

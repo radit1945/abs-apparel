@@ -1,274 +1,314 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard Terpadu | ABS Apparel</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = { theme: { extend: { colors: { maroon: '#800000', dark: '#0a0a0a' } } } }
-    </script>
-</head>
-<body class="bg-dark text-white font-sans antialiased pb-20">
-    
-    <!-- Navbar Admin -->
-<nav class="bg-black py-4 border-b border-maroon sticky top-0 z-50 shadow-2xl">
-    <div class="max-w-7xl mx-auto px-4 flex justify-between items-center">
-        <!-- Logo ABS Apparel & Tulisan ADMIN -->
-        <a href="/admin" class="flex items-center gap-3 group">
-            <!-- Gambar Logo ABS Apparel (Pastikan file ditaruh di public/images/logo.png atau storage) -->
-            @if(file_exists(public_path('images/logo-abs.png')))
-                <img src="{{ asset('images/logo-abs.png') }}" alt="ABS Apparel Logo" class="h-9 w-auto object-contain">
-            @else
-                <!-- Fallback jika file gambar logo belum dipasang -->
-                <span class="bg-maroon text-white font-black italic px-2.5 py-1 rounded-lg text-xl tracking-wider">ABS</span>
-            @endif
+@extends('layouts.admin')
 
-            <span class="text-2xl font-black italic tracking-widest text-gray-100 group-hover:text-white transition">
-                ADMIN
-            </span>
-        </a>
+@section('title', 'Dashboard Admin — ABS Apparel')
 
-        <a href="/" target="_blank" class="border border-gray-700 px-5 py-2 rounded-xl text-xs font-bold text-gray-300 hover:text-white hover:bg-neutral-800 transition">
-            Lihat Web Utama &rarr;
-        </a>
-    </div>
-</nav>
+@section('content')
+    @php
+        $ordersCollection = collect($orders ?? []);
+        $productsCollection = collect($products ?? []);
+        $countTotalOrders = $ordersCollection->count();
+        $countWaiting = $ordersCollection->filter(fn ($o) => ($o->status ?? \App\Models\Order::STATUS_WAITING_DP) === \App\Models\Order::STATUS_WAITING_DP)->count();
+        $countProcessing = $ordersCollection->filter(fn ($o) => $o->status === \App\Models\Order::STATUS_PROCESSING)->count();
+        $countCompleted = $ordersCollection->filter(fn ($o) => $o->status === \App\Models\Order::STATUS_COMPLETED)->count();
+        $countProducts = $productsCollection->count();
+    @endphp
 
-    <main class="max-w-7xl mx-auto px-4 py-8 space-y-12">
-        
-        <!-- Notifikasi -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-white leading-none">
+                    Dashboard Produksi &amp; Katalog
+                </h1>
+                <p class="text-xs sm:text-sm text-ink-muted mt-1">
+                    Kelola progres 7 tahapan pre-order, daftar katalog jersey, dan gambar banner utama.
+                </p>
+            </div>
+            <a href="{{ route('admin.orders.create') }}" class="inline-flex items-center justify-center gap-2 bg-brand hover:bg-brand-hover text-white px-4 py-2.5 rounded-md text-xs font-bold uppercase tracking-[0.12em] transition shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span>Tambah Pesanan</span>
+            </a>
+        </div>
+
+        <!-- Flash Notifications -->
         @if(session('success'))
-            <div class="bg-emerald-950/80 border border-emerald-500 text-emerald-200 px-6 py-4 rounded-xl text-sm shadow-xl flex items-center gap-3">
-                <span class="text-xl">✅</span> {{ session('success') }}
+            <div class="bg-emerald-950/60 border border-emerald-700 text-emerald-200 px-4 py-3.5 rounded-lg text-sm flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                <span>{{ session('success') }}</span>
             </div>
         @endif
         @if(session('success_banner'))
-            <div class="bg-emerald-950/80 border border-emerald-500 text-emerald-200 px-6 py-4 rounded-xl text-sm shadow-xl flex items-center gap-3">
-                <span class="text-xl">✅</span> {{ session('success_banner') }}
+            <div class="bg-emerald-950/60 border border-emerald-700 text-emerald-200 px-4 py-3.5 rounded-lg text-sm flex items-center gap-2.5">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                <span>{{ session('success_banner') }}</span>
+            </div>
+        @endif
+        @if($errors->any())
+            <div class="bg-red-950/60 border border-red-800 text-red-200 px-4 py-3.5 rounded-lg text-sm space-y-1">
+                <p class="font-bold">Terjadi kesalahan validasi:</p>
+                <ul class="list-disc list-inside text-xs space-y-0.5">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
-        <!-- ================= SECTION: KELOLA PESANAN ================= -->
-        <section class="bg-neutral-900/60 border border-neutral-800 p-6 rounded-2xl shadow-2xl">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-neutral-800 pb-4 mb-6 gap-4">
-                <div>
-                    <h3 class="text-xl font-bold text-gray-100 flex items-center gap-2">
-                        📦 Kelola Status Utama & Progres Produksi PO
-                    </h3>
-                    <p class="text-xs text-gray-400 mt-1">Status Utama menentukan warna badge pesanan, sedangkan 7 Tahapan merekam posisi detail pengerjaan.</p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <span class="bg-neutral-800 text-gray-300 px-3 py-2 rounded-xl text-xs font-bold border border-neutral-700">
-                        Total: {{ count($orders ?? []) }} Order
-                    </span>
-                    <a href="/admin/tambah" class="bg-maroon hover:bg-red-800 text-white px-4 py-2 rounded-xl font-bold text-xs transition shadow-lg flex items-center gap-1.5">
-                        <span class="text-base leading-none">＋</span> Tambah Pesanan
-                    </a>
-                </div>
+        <!-- KPI Summary Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div class="bg-panel border border-white/10 rounded-lg p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Total Pesanan</p>
+                <p class="font-display text-3xl font-bold text-white mt-1 tabular-nums">{{ $countTotalOrders }}</p>
             </div>
+            <div class="bg-panel border border-white/10 rounded-lg p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Menunggu DP</p>
+                <p class="font-display text-3xl font-bold text-zinc-300 mt-1 tabular-nums">{{ $countWaiting }}</p>
+            </div>
+            <div class="bg-panel border border-white/10 rounded-lg p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Sedang Diproses</p>
+                <p class="font-display text-3xl font-bold text-amber-400 mt-1 tabular-nums">{{ $countProcessing }}</p>
+            </div>
+            <div class="bg-panel border border-white/10 rounded-lg p-4">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Selesai</p>
+                <p class="font-display text-3xl font-bold text-emerald-400 mt-1 tabular-nums">{{ $countCompleted }}</p>
+            </div>
+            <div class="bg-panel border border-white/10 rounded-lg p-4 col-span-2 lg:col-span-1">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Produk Katalog</p>
+                <p class="font-display text-3xl font-bold text-white mt-1 tabular-nums">{{ $countProducts }}</p>
+            </div>
+        </div>
 
-            <!-- FORM PENCARIAN (Cari No. Resi, Nama, atau No. WA) -->
-            <div class="mb-6">
-                <form action="/admin" method="GET" class="flex flex-col sm:flex-row gap-3">
-                    <div class="relative flex-1">
-                        <input type="text" name="search" value="{{ request('search') }}" 
-                               placeholder="🔍 Cari No. Resi, Nama Pelanggan, atau No. WA..." 
-                               class="w-full bg-black border border-neutral-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-maroon transition shadow-inner">
+        <!-- ================= SECTION: KELOLA PESANAN ================= -->
+        <section class="bg-panel border border-white/10 rounded-lg overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-base font-bold text-white">Daftar Pesanan Pre-Order</h2>
+                    <p class="text-xs text-ink-muted mt-0.5">Perubahan status utama dan tahapan produksi langsung tersinkronisasi ke halaman tracking pelanggan.</p>
+                </div>
+
+                <!-- Form Pencarian -->
+                <form action="{{ route('admin.index') }}" method="GET" class="flex items-center gap-2 w-full md:w-auto">
+                    <div class="relative flex-1 md:w-72">
+                        <input
+                            type="text"
+                            name="search"
+                            value="{{ $search ?? request('search') }}"
+                            placeholder="Cari resi, nama, atau no. WA..."
+                            class="w-full bg-obsidian border border-white/15 rounded-md pl-9 pr-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-brand-text transition"
+                        >
+                        <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button type="submit" class="bg-neutral-800 hover:bg-neutral-700 border border-neutral-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-md">
-                            Cari
-                        </button>
-                        @if(request('search'))
-                            <a href="/admin" class="bg-red-950/60 hover:bg-red-900 border border-red-800 text-red-300 px-4 py-2.5 rounded-xl text-xs font-bold transition">
-                                Reset
-                            </a>
-                        @endif
-                    </div>
+                    <button type="submit" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-md text-xs font-semibold transition cursor-pointer">
+                        Cari
+                    </button>
+                    @if(!empty($search) || request('search'))
+                        <a href="{{ route('admin.index') }}" class="border border-white/15 hover:border-white/40 text-zinc-300 px-3 py-2 rounded-md text-xs font-semibold transition">
+                            Reset
+                        </a>
+                    @endif
                 </form>
             </div>
-            
-            <!-- Wrapper Pembatas Tinggi & Scrollbar Internal -->
-            <div class="rounded-xl border border-neutral-800 overflow-hidden bg-black/40">
-                <div class="max-h-80 overflow-y-auto">
-                    <table class="w-full text-left text-sm text-gray-300">
-                        <thead class="bg-black text-gray-400 uppercase text-[10px] font-bold tracking-widest border-b border-neutral-800 sticky top-0 z-10">
-                            <tr>
-                                <th class="p-4 bg-black">No. Resi / Order</th>
-                                <th class="p-4 bg-black">Pelanggan</th>
-                                <th class="p-4 bg-black">No. Telp / WA</th>
-                                <th class="p-4 text-center bg-black">Status Utama (Warna Badge)</th>
-                                <th class="p-4 text-center bg-black">Detail 7 Tahapan PO (Progres)</th>
-                                <th class="p-4 text-right bg-black">Aksi</th>
+
+            <div class="overflow-x-auto max-h-[28rem] overflow-y-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-surface text-zinc-400 uppercase text-[11px] font-bold tracking-wider border-b border-white/10 sticky top-0 z-10">
+                        <tr>
+                            <th class="px-5 py-3.5">No. Resi</th>
+                            <th class="px-5 py-3.5">Pelanggan</th>
+                            <th class="px-5 py-3.5">WhatsApp</th>
+                            <th class="px-5 py-3.5">Status Utama</th>
+                            <th class="px-5 py-3.5">Tahapan Produksi</th>
+                            <th class="px-5 py-3.5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/10">
+                        @forelse($orders as $o)
+                            @php
+                                $status = $o->status ?? \App\Models\Order::STATUS_WAITING_DP;
+                                $currentStepKey = $o->currentStepKey();
+                                $waUrl = $o->whatsappUrl();
+
+                                if ($status === \App\Models\Order::STATUS_COMPLETED) {
+                                    $mainStyle = 'bg-emerald-950/80 text-emerald-300 border-emerald-700';
+                                } elseif ($status === \App\Models\Order::STATUS_PROCESSING) {
+                                    $mainStyle = 'bg-amber-950/80 text-amber-300 border-amber-700';
+                                } else {
+                                    $mainStyle = 'bg-zinc-900 text-zinc-300 border-zinc-700';
+                                }
+                            @endphp
+                            <tr class="hover:bg-white/[0.03] transition align-middle">
+                                <td class="px-5 py-4 whitespace-nowrap">
+                                    <div class="font-mono font-bold text-white text-sm">{{ $o->order_number }}</div>
+                                    <div class="text-[11px] text-zinc-500 mt-0.5">{{ $o->created_at ? $o->created_at->format('d M Y, H:i') : '-' }}</div>
+                                    <a href="{{ route('tracking', ['resi' => $o->order_number]) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 text-[11px] font-semibold text-brand-text hover:underline">
+                                        <span>Link Tracking</span>
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                                    </a>
+                                </td>
+
+                                <td class="px-5 py-4 font-semibold text-zinc-100">
+                                    {{ $o->customer_name ?? 'Pelanggan' }}
+                                </td>
+
+                                <td class="px-5 py-4 font-mono text-xs whitespace-nowrap">
+                                    @if($waUrl)
+                                        <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-semibold hover:underline">
+                                            <span>{{ $o->customer_phone }}</span>
+                                        </a>
+                                    @else
+                                        <span class="text-zinc-500">-</span>
+                                    @endif
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    <form action="{{ route('admin.orders.update-status', $o->id) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <select name="status" onchange="this.form.submit()" class="cursor-pointer px-3 py-1.5 rounded-md text-xs font-bold border focus:outline-none focus:border-white/50 {{ $mainStyle }}">
+                                            @foreach($statuses as $statusOption)
+                                                <option value="{{ $statusOption }}" class="bg-obsidian text-white" {{ $status === $statusOption ? 'selected' : '' }}>
+                                                    {{ $statusOption }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </form>
+                                </td>
+
+                                <td class="px-5 py-4">
+                                    <form action="{{ route('admin.orders.update-status', $o->id) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <select name="production_step" onchange="this.form.submit()" class="cursor-pointer px-3 py-1.5 rounded-md text-xs font-medium border border-white/15 bg-obsidian text-zinc-200 focus:outline-none focus:border-brand-text">
+                                            @foreach($productionSteps as $stepItem)
+                                                <option value="{{ $stepItem['key'] }}" class="bg-obsidian text-white" {{ $currentStepKey === $stepItem['key'] ? 'selected' : '' }}>
+                                                    {{ $stepItem['key'] }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </form>
+                                </td>
+
+                                <td class="px-5 py-4 text-right whitespace-nowrap">
+                                    <form action="{{ route('admin.orders.destroy', $o->id) }}" method="POST" onsubmit="return confirm('Hapus permanen data pesanan ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs font-semibold text-red-300 hover:text-white bg-red-950/60 hover:bg-red-700 border border-red-800 hover:border-red-600 px-3 py-1.5 rounded-md transition cursor-pointer">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody class="divide-y divide-neutral-800/80 bg-neutral-900/30">
-                            @if(isset($orders) && count($orders) > 0)
-                                @foreach($orders as $o)
-                                    <tr class="hover:bg-neutral-800/50 transition duration-200 align-top">
-                                        <td class="p-4">
-                                            <div class="font-mono text-maroon font-bold text-base">{{ $o->order_number }}</div>
-                                            <div class="text-[10px] text-gray-500 mt-0.5">{{ $o->created_at ? $o->created_at->format('d M Y, H:i') : '-' }}</div>
-                                        </td>
-                                        
-                                        <td class="p-4 font-bold text-gray-200">{{ $o->customer_name ?? 'Pelanggan' }}</td>
-                                        
-                                        <!-- KOLOM NO TELP / WA PELANGGAN -->
-                                        <td class="p-4 font-mono text-xs text-gray-300">
-                                            @if(!empty($o->customer_phone) && $o->customer_phone != '-')
-                                                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $o->customer_phone) }}" target="_blank" class="text-emerald-400 hover:underline flex items-center gap-1">
-                                                    <span>💬</span> {{ $o->customer_phone }}
-                                                </a>
-                                            @else
-                                                <span class="text-gray-500 italic">-</span>
-                                            @endif
-                                        </td>
-                                        
-                                        <!-- 1. KOTAK PILIHAN STATUS UTAMA -->
-                                        <td class="p-4 text-center">
-                                            @php 
-                                                $status = $o->status ?? 'Menunggu DP';
-                                                
-                                                if ($status == 'Selesai') {
-                                                    $mainStyle = 'bg-emerald-950 text-emerald-300 border-emerald-500 font-extrabold';
-                                                } elseif ($status == 'Sedang Diproses') {
-                                                    $mainStyle = 'bg-amber-950 text-amber-300 border-amber-500 font-extrabold';
-                                                } else {
-                                                    $mainStyle = 'bg-neutral-800 text-neutral-300 border-neutral-600 font-semibold';
-                                                }
-                                            @endphp
-                                            <form action="/admin/orders/{{ $o->id }}/status" method="POST">
-                                                @csrf
-                                                @method('PATCH')
-                                                <select name="status" onchange="this.form.submit()" 
-                                                        class="cursor-pointer px-3 py-2 rounded-xl text-xs uppercase tracking-wider border-2 focus:outline-none shadow-md transition-all {{ $mainStyle }}">
-                                                    <option value="Menunggu DP" class="bg-neutral-900 text-white" {{ ($status == 'Menunggu DP') ? 'selected' : '' }}>⏳ Menunggu DP</option>
-                                                    <option value="Sedang Diproses" class="bg-neutral-900 text-white" {{ ($status == 'Sedang Diproses') ? 'selected' : '' }}>⚡ Sedang Diproses</option>
-                                                    <option value="Selesai" class="bg-neutral-900 text-white" {{ ($status == 'Selesai') ? 'selected' : '' }}>✅ Selesai</option>
-                                                </select>
-                                            </form>
-                                        </td>
-
-                                        <!-- 2. KOTAK PILIHAN 7 TAHAPAN PRODUKSI -->
-                                        <td class="p-4 text-center">
-                                            @php 
-                                                $step = $o->production_step ?? '1. Konfirmasi Pembayaran';
-                                            @endphp
-                                            <form action="/admin/orders/{{ $o->id }}/status" method="POST">
-                                                @csrf
-                                                @method('PATCH')
-                                                <select name="production_step" onchange="this.form.submit()" 
-                                                        class="cursor-pointer px-3 py-2 rounded-xl text-xs uppercase tracking-wider border border-indigo-700/50 bg-indigo-950/60 text-indigo-200 focus:outline-none shadow-md">
-                                                    <option value="1. Konfirmasi Pembayaran" class="bg-neutral-900 text-white" {{ ($step == '1. Konfirmasi Pembayaran') ? 'selected' : '' }}>1. Konfirmasi Pembayaran</option>
-                                                    <option value="2. Desain Final" class="bg-neutral-900 text-white" {{ ($step == '2. Desain Final') ? 'selected' : '' }}>2. Desain Final</option>
-                                                    <option value="3. Proses Printing" class="bg-neutral-900 text-white" {{ ($step == '3. Proses Printing') ? 'selected' : '' }}>3. Proses Printing</option>
-                                                    <option value="4. Press & Cutting" class="bg-neutral-900 text-white" {{ ($step == '4. Press & Cutting') ? 'selected' : '' }}>4. Press & Cutting</option>
-                                                    <option value="5. Proses Jahit" class="bg-neutral-900 text-white" {{ ($step == '5. Proses Jahit') ? 'selected' : '' }}>5. Proses Jahit</option>
-                                                    <option value="6. Quality Control (QC)" class="bg-neutral-900 text-white" {{ ($step == '6. Quality Control (QC)') ? 'selected' : '' }}>6. Quality Control (QC)</option>
-                                                    <option value="7. Siap Kirim / Selesai" class="bg-neutral-900 text-white" {{ ($step == '7. Siap Kirim / Selesai') ? 'selected' : '' }}>7. Siap Kirim / Selesai</option>
-                                                </select>
-                                            </form>
-                                        </td>
-
-                                        <td class="p-4 text-right">
-                                            <form action="/admin/orders/{{ $o->id }}" method="POST" onsubmit="return confirm('Hapus permanen data pesanan ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-xs bg-red-950/60 hover:bg-red-600 border border-red-800 text-red-300 hover:text-white px-3 py-2 rounded-lg transition shadow-md">
-                                                    Hapus
-                                                </button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            @else
-                                <tr>
-                                    <td colspan="6" class="p-12 text-center text-gray-500 italic text-sm">
-                                        @if(request('search'))
-                                            Pesanan dengan kata kunci "<span class="text-maroon font-bold">{{ request('search') }}</span>" tidak ditemukan.
-                                        @else
-                                            Belum ada pesanan masuk.
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endif
-                        </tbody>
-                    </table>
-                </div>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-5 py-12 text-center text-zinc-500 text-sm">
+                                    @if(!empty($search) || request('search'))
+                                        Pesanan dengan kata kunci "<strong class="text-white">{{ $search ?? request('search') }}</strong>" tidak ditemukan.
+                                    @else
+                                        Belum ada pesanan masuk. Klik <strong class="text-zinc-300">Tambah Pesanan</strong> untuk mulai mencatat PO.
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </section>
 
         <!-- ================= SECTION: KELOLA KATALOG & BANNER ================= -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            <!-- Kolom Kiri: Form Input -->
-            <div class="space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Form Kiri -->
+            <div class="lg:col-span-4 space-y-6">
                 <!-- Tambah Produk -->
-                <div class="bg-neutral-900/60 border border-neutral-800 p-6 rounded-2xl shadow-2xl">
-                    <h3 class="text-lg font-bold mb-4 text-gray-200 border-b border-neutral-800 pb-2">＋ Tambah Katalog</h3>
-                    <form action="/admin/products" method="POST" enctype="multipart/form-data" class="space-y-4">
+                <section class="bg-panel border border-white/10 rounded-lg p-5 sm:p-6">
+                    <h2 class="text-base font-bold text-white pb-3 mb-4 border-b border-white/10">Tambah Produk Katalog</h2>
+                    <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                         @csrf
                         <div>
-                            <label class="block text-[11px] font-bold text-gray-400 mb-1 uppercase tracking-wider">Nama Artikel</label>
-                            <input type="text" name="product_name" required class="w-full bg-black border border-neutral-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-maroon">
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Nama Artikel</label>
+                            <input type="text" name="product_name" value="{{ old('product_name') }}" placeholder="Contoh: Jersey Home Pro 2026" required class="w-full bg-obsidian border border-white/15 rounded-md px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-text">
+                            @error('product_name')
+                                <p class="text-xs text-red-400 mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-gray-400 mb-1 uppercase tracking-wider">Harga (Rp)</label>
-                            <input type="number" name="base_price" required class="w-full bg-black border border-neutral-700 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-maroon">
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Harga Dasar (Rp)</label>
+                            <input type="number" name="base_price" value="{{ old('base_price') }}" min="1000" placeholder="150000" required class="w-full bg-obsidian border border-white/15 rounded-md px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-text">
+                            @error('base_price')
+                                <p class="text-xs text-red-400 mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-gray-400 mb-1 uppercase tracking-wider">Foto Jersey</label>
-                            <input type="file" name="image" accept="image/*" class="w-full bg-black border border-neutral-700 rounded-lg p-2 text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:bg-neutral-800 file:text-white cursor-pointer">
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Foto Jersey (JPG/PNG/WEBP, maks. 5 MB)</label>
+                            <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="w-full bg-obsidian border border-white/15 rounded-md p-2 text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-white/15 file:text-white cursor-pointer">
+                            @error('image')
+                                <p class="text-xs text-red-400 mt-1">{{ $message }}</p>
+                            @enderror
                         </div>
-                        <button type="submit" class="w-full bg-maroon hover:bg-red-800 text-white font-bold py-3 rounded-lg text-sm transition">Simpan Produk</button>
+                        <button type="submit" class="w-full bg-brand hover:bg-brand-hover text-white font-bold py-2.5 rounded-md text-xs uppercase tracking-[0.14em] transition cursor-pointer">
+                            Simpan Produk
+                        </button>
                     </form>
-                </div>
+                </section>
 
-                <!-- Update Banner -->
-                <div class="bg-neutral-900/60 border border-neutral-800 p-6 rounded-2xl shadow-2xl">
-                    <h3 class="text-lg font-bold mb-4 text-gray-200 border-b border-neutral-800 pb-2">🖼️ Ubah Hero Banner</h3>
-                    <form action="/admin/settings/hero-banner" method="POST" enctype="multipart/form-data" class="space-y-4">
+                <!-- Update Hero Banner -->
+                <section class="bg-panel border border-white/10 rounded-lg p-5 sm:p-6">
+                    <h2 class="text-base font-bold text-white pb-3 mb-4 border-b border-white/10">Ubah Hero Banner Beranda</h2>
+                    <form action="{{ route('admin.settings.hero-banner') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                         @csrf
-                        <input type="file" name="hero_banner" accept="image/*" required class="w-full bg-black border border-neutral-700 rounded-lg p-2 text-xs text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:bg-neutral-800 file:text-white cursor-pointer">
-                        <button type="submit" class="w-full border border-gray-600 hover:bg-gray-800 text-white font-bold py-3 rounded-lg text-sm transition">Update Banner</button>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Gambar Banner (Landscape, maks. 5 MB)</label>
+                            <input type="file" name="hero_banner" accept="image/jpeg,image/png,image/webp" required class="w-full bg-obsidian border border-white/15 rounded-md p-2 text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-white/15 file:text-white cursor-pointer">
+                            @error('hero_banner')
+                                <p class="text-xs text-red-400 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <button type="submit" class="w-full bg-white/10 hover:bg-white/20 text-white font-bold py-2.5 rounded-md text-xs uppercase tracking-[0.14em] transition cursor-pointer">
+                            Update Banner
+                        </button>
                     </form>
-                </div>
+                </section>
             </div>
 
-            <!-- Kolom Kanan: Daftar Katalog -->
-            <div class="lg:col-span-2 bg-neutral-900/60 border border-neutral-800 p-6 rounded-2xl shadow-2xl">
-                <h3 class="text-lg font-bold mb-4 text-gray-200 border-b border-neutral-800 pb-2">Daftar Katalog Jersey</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-96 overflow-y-auto pr-1">
-                    @if(isset($products) && count($products) > 0)
-                        @foreach($products as $p)
-                            <div class="bg-black border border-neutral-800 rounded-xl p-4 flex gap-4 items-center justify-between hover:border-neutral-600 transition group">
-                                <div class="flex items-center gap-4">
-                                    <div class="w-16 h-20 bg-neutral-900 rounded-lg border border-neutral-800 overflow-hidden">
-                                        @if(!empty($p->image))
-                                            <img src="{{ asset('images/products/' . $p->image) }}" class="w-full h-full object-cover">
-                                        @endif
-                                    </div>
-                                    <div>
-                                        <h4 class="font-bold text-sm text-gray-200 line-clamp-1">{{ $p->product_name }}</h4>
-                                        <p class="text-maroon font-bold text-sm mt-1">Rp {{ number_format($p->base_price, 0, ',', '.') }}</p>
-                                    </div>
+            <!-- Daftar Katalog -->
+            <section class="lg:col-span-8 bg-panel border border-white/10 rounded-lg p-5 sm:p-6">
+                <div class="flex items-center justify-between pb-3 mb-5 border-b border-white/10">
+                    <h2 class="text-base font-bold text-white">Daftar Katalog Jersey</h2>
+                    <span class="text-xs font-semibold text-zinc-400">{{ $countProducts }} artikel</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[34rem] overflow-y-auto pr-1">
+                    @forelse($products as $p)
+                        <div class="border border-white/10 rounded-lg p-3.5 flex items-center justify-between gap-4 hover:border-white/25 transition bg-obsidian/70">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <div class="w-16 h-20 bg-zinc-900 rounded-md overflow-hidden shrink-0 flex items-center justify-center border border-white/10">
+                                    @if(!empty($p->image))
+                                        <img src="{{ asset('images/products/' . $p->image) }}" alt="{{ $p->product_name }}" class="w-full h-full object-cover object-top">
+                                    @else
+                                        <span class="text-[10px] font-bold text-zinc-500 uppercase">No Img</span>
+                                    @endif
                                 </div>
-                                <form action="/admin/products/{{ $p->id }}" method="POST" onsubmit="return confirm('Hapus produk ini dari web?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-xs text-red-500 hover:text-red-400 bg-red-950/30 hover:bg-red-900/50 p-2.5 rounded-lg transition" title="Hapus Produk">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                    </button>
-                                </form>
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-sm text-white truncate">{{ $p->product_name }}</h3>
+                                    <p class="font-display text-lg font-bold text-brand-text mt-0.5">
+                                        Rp {{ number_format($p->base_price, 0, ',', '.') }}
+                                    </p>
+                                </div>
                             </div>
-                        @endforeach
-                    @else
-                        <div class="col-span-2 text-center text-gray-500 text-sm py-10">Katalog masih kosong.</div>
-                    @endif
+                            <form action="{{ route('admin.products.destroy', $p->id) }}" method="POST" onsubmit="return confirm('Hapus produk ini dari katalog?')" class="shrink-0">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-zinc-400 hover:text-red-400 hover:bg-red-950/50 p-2 rounded-md transition cursor-pointer" title="Hapus Produk">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </form>
+                        </div>
+                    @empty
+                        <div class="sm:col-span-2 text-center text-zinc-500 text-sm py-12 border border-dashed border-white/15 rounded-lg">
+                            Katalog masih kosong. Tambahkan produk pertama di kolom sebelah kiri.
+                        </div>
+                    @endforelse
                 </div>
-            </div>
+            </section>
         </div>
-    </main>
-</body>
-</html>
+    </div>
+@endsection

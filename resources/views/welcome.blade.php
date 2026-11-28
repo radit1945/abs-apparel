@@ -1,555 +1,743 @@
-<!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ABS APPAREL | Premium Sportswear Vendor</title>
-    
-    <!-- Google Fonts: Montserrat & Oswald -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,800;0,900;1,900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Montserrat', 'sans-serif'],
-                        display: ['Oswald', 'sans-serif'],
-                    },
-                    colors: {
-                        maroon: {
-                            DEFAULT: '#800000',
-                            light: '#a00000',
-                            dark: '#500000',
-                        },
-                        dark: '#0a0a0a',
-                        card: '#121212',
-                        cardHover: '#181818'
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        .glow-maroon {
-            box-shadow: 0 0 35px -5px rgba(128, 0, 0, 0.45);
-        }
-        .text-glow {
-            text-shadow: 0 0 20px rgba(128, 0, 0, 0.6);
-        }
-    </style>
-</head>
-<body class="bg-dark text-white font-sans antialiased selection:bg-maroon selection:text-white tracking-tight">
+@extends('layouts.app')
 
+@section('title', 'ABS Apparel — Custom Sportswear & Jersey Tangerang')
 
-    <!-- Header / Navbar Sticky Glassmorphism -->
-    <nav class="bg-dark/85 backdrop-blur-md py-4 border-b border-neutral-800/80 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
-            <a href="#" class="flex items-center gap-3 group">
-    <!-- Panggilan Gambar Logo ABS -->
-    <img src="{{ asset('images/logo-abs.png') }}" alt="Logo ABS Apparel" class="h-10 w-auto object-contain transition duration-300 group-hover:scale-105 drop-shadow-md">
-    
-    <!-- Teks Pendamping (Opsional: Hapus div ini jika hanya ingin menampilkan gambar logo saja) -->
-    <span class="font-display text-2xl font-bold italic tracking-wider">
-        <span class=<span class="text-white">APPAREL</span>
-    </span>
-</a>
-            
-            <div class="hidden md:flex items-center gap-8 text-xs font-extrabold uppercase tracking-widest text-neutral-300">
-                <a href="#katalog" class="hover:text-maroon transition">Katalog </a>
-                <a href="#size-chart" class="hover:text-maroon transition">Size Chart</a>
-                <a href="#keunggulan" class="hover:text-maroon transition">Keunggulan</a>
-                <a href="#alur" class="hover:text-maroon transition">Alur PO</a>
-                <a href="#kalkulator" class="hover:text-maroon transition">Harga</a>
+@section('content')
+    @php
+        $steps = $productionSteps ?? \App\Models\Order::PRODUCTION_STEPS;
+        $bannerFile = !empty($heroBanner) ? $heroBanner : 'hero_banner_1790087340.jpg';
+        if (!file_exists(public_path('images/' . $bannerFile))) {
+            $bannerFile = 'hero_banner_1790086801.jpg';
+        }
+    @endphp
+
+    <!-- Navbar -->
+    <header class="bg-obsidian/95 backdrop-blur-sm text-white border-b border-white/10 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 h-18 flex items-center justify-between gap-6">
+            <a href="{{ route('home') }}" class="flex items-center gap-3 shrink-0">
+                <img src="{{ asset('images/logo-abs.png') }}" alt="ABS Apparel" class="h-8 sm:h-9 w-auto object-contain">
+                <span class="font-display text-2xl font-bold tracking-[0.12em] uppercase text-white leading-none">
+                    ABS Apparel
+                </span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                <a href="#katalog" class="hover:text-white transition">Katalog</a>
+                <a href="#size-chart" class="hover:text-white transition">Size Chart</a>
+                <a href="#alur" class="hover:text-white transition">Alur Produksi</a>
+                <a href="#kalkulator" class="hover:text-white transition">Simulasi Harga</a>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <a href="{{ route('tracking') }}" class="hidden sm:inline-flex items-center gap-2 bg-brand hover:bg-brand-hover text-white px-4 py-2.5 rounded-md text-xs font-bold uppercase tracking-[0.12em] transition">
+                    <span>Cek Pesanan</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </a>
+
+                <!-- Mobile Menu Toggle -->
+                <button type="button" id="mobileMenuBtn" aria-label="Buka menu navigasi" aria-expanded="false" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-white/15 text-zinc-200 hover:bg-white/10 transition cursor-pointer">
+                    <svg id="menuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <svg id="menuIconClose" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
             </div>
+        </div>
 
-            <div>
-                <a href="/cek-pesanan" class="bg-neutral-900 hover:bg-maroon border border-neutral-700 hover:border-maroon text-white transition duration-300 px-5 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider inline-block shadow-lg">
-                    Cek Tracking PO
+        <!-- Mobile Drawer -->
+        <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 bg-surface">
+            <div class="px-5 py-4 flex flex-col gap-1 text-sm font-medium text-zinc-200">
+                <a href="#katalog" class="mobile-nav-link py-2.5 border-b border-white/5 hover:text-white">Katalog Jersey</a>
+                <a href="#size-chart" class="mobile-nav-link py-2.5 border-b border-white/5 hover:text-white">Panduan Ukuran</a>
+                <a href="#alur" class="mobile-nav-link py-2.5 border-b border-white/5 hover:text-white">Alur Produksi (7 Tahap)</a>
+                <a href="#kalkulator" class="mobile-nav-link py-2.5 border-b border-white/5 hover:text-white">Simulasi Harga</a>
+                <a href="{{ route('tracking') }}" class="mt-3 bg-brand hover:bg-brand-hover text-white text-center py-3 rounded-md text-xs font-bold uppercase tracking-[0.14em] transition">
+                    Lacak Status Pesanan
                 </a>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <!-- Hero Section (Dinamis membaca background dari Admin Dashboard) -->
-    <section class="relative bg-dark py-24 md:py-32 overflow-hidden border-b border-neutral-800/60 flex items-center justify-center">
-        
-        <!-- Layer Background Gambar Dinamis (Diterangkan) -->
-        <div class="absolute inset-0 z-0">
-            @if(isset($heroBanner) && $heroBanner != '')
-                <!-- Opacity dinaikkan ke 80% agar gambar jauh lebih terang dan jelas -->
-                <img src="{{ asset('images/' . $heroBanner) }}" alt="ABS Apparel Background" class="w-full h-full object-cover object-center opacity-80">
-            @else
-                <img src="{{ asset('images/hero_banner_1790086801.jpg') }}" alt="ABS Apparel Background" class="w-full h-full object-cover object-center opacity-80">
-            @endif
-            
-            <!-- Dark Overlay ditipiskan tipis saja (from-dark/50) agar tulisan tetap terbaca tapi gambar di belakangnya terang -->
-            <div class="absolute inset-0 bg-gradient-to-b from-dark/60 via-dark/30 to-dark/90"></div>
+    <!-- Hero Section -->
+    <section class="relative bg-obsidian text-white overflow-hidden">
+        <div class="absolute inset-0">
+            <img src="{{ asset('images/' . $bannerFile) }}" alt="Koleksi Jersey ABS Apparel" class="w-full h-full object-cover object-center opacity-75">
+            <div class="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/45 to-surface"></div>
         </div>
-        
-        <!-- Konten Teks & Tombol -->
-        <div class="max-w-7xl mx-auto px-6 relative z-10 text-center">
-            <div class="inline-flex items-center gap-2 bg-neutral-900/90 border border-neutral-800 px-4 py-1.5 rounded-full mb-8 shadow-inner backdrop-blur-sm">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="text-xs font-bold uppercase tracking-widest text-neutral-300">Custom Sportswear Manufacturer</span>
-            </div>
 
-            <h1 class="font-display text-5xl md:text-8xl font-extrabold uppercase tracking-normal leading-none mb-6 drop-shadow-2xl">
-                JERSEY CUSTOM <br>
-                <span class="text-maroon text-glow italic">LEVEL PROFESSIONAL</span>
+        <div class="relative z-10 max-w-4xl mx-auto px-5 sm:px-8 py-24 sm:py-32 lg:py-40 text-center">
+            <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.26em] text-zinc-300 mb-5">
+                Tangerang &middot; Custom Teamwear &amp; Fullprint Sublimation
+            </p>
+
+            <h1 class="font-display text-5xl sm:text-7xl lg:text-8xl font-extrabold uppercase tracking-tight leading-[0.94] text-white mb-6">
+                Jersey Custom<br>
+                Standar Pertandingan.
             </h1>
 
-            <p class="text-neutral-300 text-sm md:text-base max-w-2xl mx-auto mb-10 leading-relaxed font-normal drop-shadow">
-                Vendor konveksi jersey buatan lokal kualitas standar liga. Menggunakan bahan Drifit Airflow anti-bakteri, teknik Fullprint Sublimasi HD, serta jahitan rantai presisi.
+            <p class="text-sm sm:text-base text-zinc-300 max-w-xl mx-auto leading-relaxed mb-10">
+                Produksi jersey futsal, sepak bola, basket, hingga komunitas dengan bahan Drifit Airflow, tinta sublimasi tahan cuci, dan jahitan rapi langsung dari workshop kami.
             </p>
 
-            <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
-                <a href="#kalkulator" class="w-full sm:w-auto bg-maroon hover:bg-maroon-light text-white font-extrabold text-xs uppercase tracking-widest px-8 py-4 rounded-full transition duration-300 glow-maroon">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                <a href="#kalkulator" class="w-full sm:w-auto bg-brand hover:bg-brand-hover text-white font-bold text-xs uppercase tracking-[0.15em] px-8 py-4 rounded-md transition">
                     Hitung Simulasi Harga
                 </a>
-                <a href="#katalog" class="w-full sm:w-auto bg-neutral-900/90 hover:bg-neutral-800 border border-neutral-700 text-white font-extrabold text-xs uppercase tracking-widest px-8 py-4 rounded-full transition duration-300 backdrop-blur-sm">
-                    Eksplor Katalog
+                <a href="#katalog" class="w-full sm:w-auto bg-obsidian/70 hover:bg-panel border border-white/20 text-white font-bold text-xs uppercase tracking-[0.15em] px-8 py-4 rounded-md transition">
+                    Lihat Katalog
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- Stat Pillars / Trust Indicators -->
-     <section id="keunggulan" class="scroll-mt-28 py-16 bg-dark text-white">
-    <div class="max-w-6xl mx-auto px-4">
-        <h2 class="text-3xl font-extrabold text-center mb-10">Keunggulan Kami</h2>
-    <section class="border-b border-neutral-800/60 bg-black/60 py-12" id="keunggulan">
-        <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <div class="border-r border-neutral-800/60 last:border-0">
-                <p class="font-display text-4xl md:text-5xl font-bold text-maroon">1.000+</p>
-                <p class="text-[11px] font-bold text-neutral-400 uppercase tracking-wider mt-1">Jersey Diproduksi</p>
-            </div>
-            <div class="border-r border-neutral-800/60 last:border-0">
-                <p class="font-display text-4xl md:text-5xl font-bold text-white">100%</p>
-                <p class="text-[11px] font-bold text-neutral-400 uppercase tracking-wider mt-1">Drifit Anti-UV</p>
-            </div>
-            <div class="border-r border-neutral-800/60 last:border-0">
-                <p class="font-display text-4xl md:text-5xl font-bold text-maroon">6 PCS</p>
-                <p class="text-[11px] font-bold text-neutral-400 uppercase tracking-wider mt-1">Minimal Order</p>
-            </div>
-            <div>
-                <p class="font-display text-4xl md:text-5xl font-bold text-white">7 HARI</p>
-                <p class="text-[11px] font-bold text-neutral-400 uppercase tracking-wider mt-1">Estimasi Selesai</p>
+    <!-- Specs Strip -->
+    <section id="keunggulan" class="bg-surface text-white border-y border-white/10">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+                <div class="py-7 sm:py-8 lg:px-6 first:lg:pl-0">
+                    <p class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">1.000+</p>
+                    <p class="text-xs text-zinc-400 mt-1">Jersey diproduksi untuk tim &amp; komunitas</p>
+                </div>
+                <div class="py-7 sm:py-8 px-4 lg:px-6">
+                    <p class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">Min. 6 Pcs</p>
+                    <p class="text-xs text-zinc-400 mt-1">Bisa campur ukuran dalam satu pesanan</p>
+                </div>
+                <div class="py-7 sm:py-8 lg:px-6">
+                    <p class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">7 Hari Kerja</p>
+                    <p class="text-xs text-zinc-400 mt-1">Estimasi pengerjaan terpantau online</p>
+                </div>
+                <div class="py-7 sm:py-8 px-4 lg:px-6">
+                    <p class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">Drifit Anti-UV</p>
+                    <p class="text-xs text-zinc-400 mt-1">Adem, ringan, dan bebas luntur</p>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Katalog Lookbook Section -->
-    <section class="max-w-7xl mx-auto px-6 py-24" id="katalog">
-        <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
-            <div>
-                <span class="text-xs font-bold uppercase tracking-widest text-maroon block mb-1">// Product Catalog</span>
-                <h2 class="font-display text-4xl md:text-5xl font-bold uppercase tracking-wide">
-                    KATALOG 
-                </h2>
+    <!-- Katalog Lookbook -->
+    <section id="katalog" class="scroll-mt-20 bg-obsidian py-20 sm:py-24">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 mb-10 border-b border-white/10">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-brand-text mb-2">Koleksi Kustom</p>
+                    <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-white leading-none">
+                        Katalog Jersey
+                    </h2>
+                </div>
+                <p class="text-sm text-ink-muted max-w-md">
+                    Pilih model dasar di bawah untuk melihat detail bahan dan langsung menghitung estimasi biaya tim Anda.
+                </p>
             </div>
-            <p class="text-neutral-400 text-xs md:text-sm max-w-md">
-                Klik kartu produk untuk melihat detail rincian bahan, teknologi sablon, dan konsultasi desain gratis.
-            </p>
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            <?php if(isset($products) && count($products) > 0): ?>
-                <?php foreach($products as $p): ?>
-                    <div onclick="bukaModal('<?php echo e($p->product_name); ?>', '<?php echo e(number_format($p->base_price, 0, ',', '.')); ?>', '<?php echo e(!empty($p->image) ? asset('images/products/' . $p->image) : ''); ?>')" 
-                         class="bg-card border border-neutral-800/80 rounded-2xl overflow-hidden hover:border-maroon/80 hover:bg-cardHover transition duration-500 group cursor-pointer flex flex-col justify-between shadow-xl hover:-translate-y-1">
-                        
-                        <div>
-                            <!-- Aspect ratio 4:5 Portrait -->
-                            <div class="aspect-[4/5] bg-neutral-900 relative overflow-hidden flex items-center justify-center">
-                                <span class="absolute top-4 left-4 z-10 bg-maroon/90 backdrop-blur-md text-white text-[10px] font-extrabold uppercase px-3 py-1 rounded-full tracking-wider shadow-md">
-                                    AUTHENTIC
-                                </span>
-                                
-                                <?php if(!empty($p->image)): ?>
-                                    <img src="<?php echo e(asset('images/products/' . $p->image)); ?>" alt="<?php echo e($p->product_name); ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 ease-out">
-                                <?php else: ?>
-                                    <div class="text-center p-6">
-                                        <span class="font-display text-2xl font-bold italic tracking-widest text-neutral-700 block">ABS APPAREL</span>
-                                        <span class="text-[10px] text-neutral-600 uppercase tracking-widest mt-1 block">Custom Sportswear</span>
-                                    </div>
-                                <?php endif; ?>
-                                
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-6">
-                                    <span class="text-xs font-bold uppercase tracking-wider text-white bg-maroon px-4 py-2 rounded-lg w-full text-center shadow-lg">
-                                        Lihat Detail Spesifikasi
-                                    </span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                @forelse($products as $p)
+                    <article
+                        class="product-card group bg-panel border border-white/10 hover:border-white/25 hover:bg-panel-hover rounded-lg overflow-hidden transition duration-300 cursor-pointer flex flex-col"
+                        data-product-id="{{ $p->id }}"
+                        data-product-name="{{ $p->product_name }}"
+                        data-product-price="{{ number_format($p->base_price, 0, ',', '.') }}"
+                        data-product-image="{{ !empty($p->image) ? asset('images/products/' . $p->image) : '' }}"
+                    >
+                        <div class="aspect-[4/5] bg-zinc-900 relative overflow-hidden flex items-center justify-center border-b border-white/10">
+                            @if(!empty($p->image))
+                                <img
+                                    src="{{ asset('images/products/' . $p->image) }}"
+                                    alt="{{ $p->product_name }}"
+                                    loading="lazy"
+                                    class="w-full h-full object-cover object-top group-hover:scale-[1.03] transition duration-500 ease-out"
+                                >
+                            @else
+                                <div class="text-center p-6">
+                                    <span class="font-display text-2xl font-bold tracking-widest uppercase text-zinc-600 block">ABS Apparel</span>
+                                    <span class="text-xs text-zinc-500 mt-1 block">Foto belum tersedia</span>
                                 </div>
-                            </div>
-                            
-                            <div class="p-6">
-                                <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white group-hover:text-maroon transition duration-300 mb-2">
-                                    <?php echo e($p->product_name); ?>
-
-                                </h3>
-                                <p class="text-xs text-neutral-400 leading-relaxed line-clamp-2">
-                                    Kain Drifit Premium, cetak Sublimasi Fullprint HD anti luntur, gratis custom logo & atribut tim.
-                                </p>
-                            </div>
+                            @endif
                         </div>
 
-                        <div class="px-6 pb-6 pt-0 flex justify-between items-center border-t border-neutral-800/50 mt-auto">
-                            <div class="pt-4">
-                                <span class="text-[10px] uppercase font-bold text-neutral-500 block">Harga Dasar</span>
-                                <span class="font-display text-2xl font-bold text-maroon">Rp <?php echo e(number_format($p->base_price, 0, ',', '.')); ?></span>
+                        <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                            <div>
+                                <h3 class="font-display text-2xl font-bold uppercase tracking-tight text-white group-hover:text-brand-text transition">
+                                    {{ $p->product_name }}
+                                </h3>
+                                <p class="text-xs text-ink-muted mt-1">
+                                    Drifit Airflow &middot; Fullprint Sublimasi &middot; Gratis Nameset
+                                </p>
                             </div>
-                            <div class="pt-4">
-                                <span class="text-xs font-bold uppercase tracking-wider text-neutral-400 group-hover:text-white transition flex items-center gap-1">
-                                    Detail &rarr;
+
+                            <div class="pt-4 border-t border-white/10 flex items-baseline justify-between gap-3">
+                                <div>
+                                    <span class="text-[11px] text-zinc-500 block">Mulai dari</span>
+                                    <span class="font-display text-2xl font-bold text-white">
+                                        Rp {{ number_format($p->base_price, 0, ',', '.') }}
+                                    </span>
+                                    <span class="text-xs text-zinc-400">/pcs</span>
+                                </div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-brand-text group-hover:translate-x-0.5 transition inline-flex items-center gap-1">
+                                    Detail
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                                 </span>
+                            </div>
+                        </div>
+                    </article>
+                @empty
+                    <div class="sm:col-span-2 lg:col-span-3 bg-panel border border-white/10 rounded-lg py-16 px-6 text-center">
+                        <p class="text-sm font-medium text-ink-muted">Belum ada produk yang ditampilkan di katalog saat ini.</p>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    <!-- Panduan Ukuran / Size Chart -->
+    <section id="size-chart" class="scroll-mt-20 bg-surface border-y border-white/10 py-20 sm:py-24">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+                <div class="lg:col-span-4 space-y-4">
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-brand-text">Panduan Ukuran</p>
+                    <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-white leading-none">
+                        Size Chart Standar Lokal
+                    </h2>
+                    <p class="text-sm text-ink-muted leading-relaxed">
+                        Potongan regular-athletic yang nyaman dipakai bertanding. Dalam satu PO Anda bebas mencampur ukuran dari S hingga 3XL.
+                    </p>
+
+                    <div class="pt-4 border-t border-white/10 space-y-2 text-xs text-ink-muted">
+                        <p><strong class="text-zinc-200">Lebar Dada:</strong> Diukur lurus dari ketiak kiri ke ketiak kanan.</p>
+                        <p><strong class="text-zinc-200">Panjang Badan:</strong> Diukur dari titik bahu tertinggi ke bawah.</p>
+                        <p><strong class="text-zinc-200">Toleransi Jahit:</strong> &plusmn; 1 cm dari tabel ukuran.</p>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8">
+                    <div class="bg-panel border border-white/10 rounded-lg overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-obsidian/80 border-b border-white/10 text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-400">
+                                        <th class="px-5 py-4">Size</th>
+                                        <th class="px-5 py-4">Lebar Dada</th>
+                                        <th class="px-5 py-4">Panjang Badan</th>
+                                        <th class="px-5 py-4">Rekomendasi Postur</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-white/10 text-sm">
+                                    <tr class="hover:bg-white/[0.03] transition">
+                                        <td class="px-5 py-4 font-display text-lg font-bold text-brand-text">S</td>
+                                        <td class="px-5 py-4 font-medium text-white">48 cm</td>
+                                        <td class="px-5 py-4 font-medium text-white">68 cm</td>
+                                        <td class="px-5 py-4 text-xs text-ink-muted">BB 45 – 55 kg &middot; TB 155 – 165 cm</td>
+                                    </tr>
+                                    <tr class="hover:bg-white/[0.03] transition">
+                                        <td class="px-5 py-4 font-display text-lg font-bold text-brand-text">M</td>
+                                        <td class="px-5 py-4 font-medium text-white">50 cm</td>
+                                        <td class="px-5 py-4 font-medium text-white">70 cm</td>
+                                        <td class="px-5 py-4 text-xs text-ink-muted">BB 55 – 65 kg &middot; TB 160 – 170 cm</td>
+                                    </tr>
+                                    <tr class="hover:bg-white/[0.03] transition">
+                                        <td class="px-5 py-4 font-display text-lg font-bold text-brand-text">L</td>
+                                        <td class="px-5 py-4 font-medium text-white">52 cm</td>
+                                        <td class="px-5 py-4 font-medium text-white">72 cm</td>
+                                        <td class="px-5 py-4 text-xs text-ink-muted">BB 65 – 75 kg &middot; TB 165 – 175 cm</td>
+                                    </tr>
+                                    <tr class="hover:bg-white/[0.03] transition">
+                                        <td class="px-5 py-4 font-display text-lg font-bold text-brand-text">XL</td>
+                                        <td class="px-5 py-4 font-medium text-white">54 cm</td>
+                                        <td class="px-5 py-4 font-medium text-white">74 cm</td>
+                                        <td class="px-5 py-4 text-xs text-ink-muted">BB 75 – 85 kg &middot; TB 170 – 180 cm</td>
+                                    </tr>
+                                    <tr class="hover:bg-white/[0.03] transition">
+                                        <td class="px-5 py-4 font-display text-lg font-bold text-brand-text">XXL</td>
+                                        <td class="px-5 py-4 font-medium text-white">56 cm</td>
+                                        <td class="px-5 py-4 font-medium text-white">76 cm</td>
+                                        <td class="px-5 py-4 text-xs text-ink-muted">BB 85 – 95 kg &middot; TB 175 – 185 cm</td>
+                                    </tr>
+                                    <tr class="hover:bg-white/[0.03] transition">
+                                        <td class="px-5 py-4 font-display text-lg font-bold text-brand-text">3XL</td>
+                                        <td class="px-5 py-4 font-medium text-white">58 cm</td>
+                                        <td class="px-5 py-4 font-medium text-white">78 cm</td>
+                                        <td class="px-5 py-4 text-xs text-ink-muted">BB &gt; 95 kg &middot; TB &gt; 180 cm</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7 Tahapan Produksi -->
+    <section id="alur" class="scroll-mt-20 bg-obsidian text-white py-20 sm:py-24">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                <div class="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
+                    <p class="text-xs font-bold uppercase tracking-[0.2em] text-brand-text">Alur Pre-Order</p>
+                    <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight leading-[0.98]">
+                        7 Tahapan Produksi Terpantau
+                    </h2>
+                    <p class="text-sm text-ink-muted leading-relaxed">
+                        Setiap pesanan mendapat nomor resi produksi yang bisa Anda cek kapan saja mulai dari konfirmasi DP hingga paket siap dikirim.
+                    </p>
+                    <div class="pt-2">
+                        <a href="{{ route('tracking') }}" class="inline-flex items-center gap-2 border border-white/20 hover:border-white text-white px-5 py-3 rounded-md text-xs font-bold uppercase tracking-[0.14em] transition">
+                            <span>Cek Progres Pesanan</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8">
+                    <ol class="divide-y divide-white/10 border-y border-white/10">
+                        @foreach($steps as $index => $stepItem)
+                            @php
+                                $stepNumber = str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT);
+                            @endphp
+                            <li class="py-5 sm:py-6 flex items-start gap-5 sm:gap-8">
+                                <span class="font-display text-2xl sm:text-3xl font-bold text-brand-text tabular-nums leading-none pt-0.5 shrink-0">
+                                    {{ $stepNumber }}
+                                </span>
+                                <div class="flex-1">
+                                    <h3 class="text-base sm:text-lg font-bold text-white tracking-tight">
+                                        {{ $stepItem['title'] }}
+                                    </h3>
+                                    <p class="text-sm text-ink-muted mt-1 leading-relaxed">
+                                        {{ $stepItem['description'] }}
+                                    </p>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kalkulator Simulasi Harga & Order -->
+    <section id="kalkulator" class="scroll-mt-20 bg-surface border-t border-white/10 py-20 sm:py-24">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="mb-10">
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-brand-text mb-2">Estimasi Biaya</p>
+                <h2 class="font-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-white leading-none">
+                    Kalkulator Harga &amp; Order
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Form Input -->
+                <div class="lg:col-span-7 bg-panel border border-white/10 rounded-lg p-6 sm:p-8 flex flex-col justify-between gap-6">
+                    <div class="space-y-6">
+                        <div>
+                            <label for="produk" class="block text-xs font-bold uppercase tracking-[0.14em] text-zinc-400 mb-2">
+                                Pilih Model Jersey
+                            </label>
+                            <select id="produk" class="w-full bg-obsidian border border-white/15 text-white rounded-md px-4 py-3.5 text-sm font-semibold focus:outline-none focus:border-brand-text transition">
+                                @if(isset($products) && count($products) > 0)
+                                    @foreach($products as $p)
+                                        <option value="{{ $p->base_price }}" data-product-id="{{ $p->id }}" data-product-name="{{ $p->product_name }}" class="bg-obsidian text-white">
+                                            {{ $p->product_name }} — Rp {{ number_format($p->base_price, 0, ',', '.') }}/pcs
+                                        </option>
+                                    @endforeach
+                                @else
+                                    <option value="0" data-product-id="" class="bg-obsidian text-white">Tidak ada produk tersedia</option>
+                                @endif
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="jumlah" class="block text-xs font-bold uppercase tracking-[0.14em] text-zinc-400 mb-2">
+                                Jumlah Order (Minimal 6 Pcs)
+                            </label>
+                            <input
+                                type="number"
+                                id="jumlah"
+                                min="6"
+                                value="12"
+                                class="w-full bg-obsidian border border-white/15 text-white rounded-md px-4 py-3.5 text-sm font-bold focus:outline-none focus:border-brand-text transition"
+                            >
+                            <p id="jumlah_warning" class="text-xs text-amber-400 font-medium mt-1.5 hidden">
+                                Minimal pemesanan pre-order adalah 6 pcs.
+                            </p>
+
+                            <div class="flex flex-wrap items-center gap-2 mt-3">
+                                <span class="text-xs text-zinc-500 mr-1">Pilihan cepat:</span>
+                                @foreach([6, 12, 18, 24, 30] as $presetQty)
+                                    <button type="button" data-qty-preset="{{ $presetQty }}" class="qty-preset px-3 py-1.5 rounded border border-white/15 hover:border-white/40 text-xs font-semibold text-zinc-200 bg-obsidian transition cursor-pointer">
+                                        {{ $presetQty }} pcs
+                                    </button>
+                                @endforeach
                             </div>
                         </div>
                     </div>
-                <?php endforeach; ?>
-            <?php else: ?>
-                <div class="col-span-3 text-center py-16 bg-card border border-neutral-800 rounded-2xl">
-                    <p class="text-neutral-500 text-sm italic">Belum ada produk jersey di dalam katalog.</p>
-                </div>
-            <?php endif; ?>
-        </div>
-    </section>
 
-<!-- Section Size Chart / Panduan Ukuran -->
-<section id="size-chart" class="space-y-8 pt-8 scroll-mt-24">
-    <div class="text-center space-y-2">
-        <h2 class="text-3xl font-extrabold italic uppercase tracking-wider">Panduan <span class="text-maroon">Ukuran (Size Chart)</span></h2>
-        <p class="text-gray-400 text-sm">Pastikan memilih ukuran jersey yang pas sesuai dengan standar ABS Apparel (Toleransi ± 1 cm).</p>
-    </div>
-
-    <div class="bg-black/50 border border-gray-800 rounded-2xl p-6 md:p-8 shadow-2xl">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="border-b border-maroon bg-maroon/20 text-white text-sm uppercase tracking-wider">
-                        <th class="p-4 rounded-tl-lg">Size</th>
-                        <th class="p-4">Lebar Dada (cm)</th>
-                        <th class="p-4">Panjang Badan (cm)</th>
-                        <th class="p-4 rounded-tr-lg">Rekomendasi Postur</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-800 text-sm font-medium">
-                    <tr class="hover:bg-neutral-900/50 transition">
-                        <td class="p-4 font-bold text-maroon font-mono text-base">S</td>
-                        <td class="p-4 text-gray-300">48 cm</td>
-                        <td class="p-4 text-gray-300">68 cm</td>
-                        <td class="p-4 text-gray-400 text-xs">BB 45 - 55 kg | TB 155 - 165 cm</td>
-                    </tr>
-                    <tr class="hover:bg-neutral-900/50 transition">
-                        <td class="p-4 font-bold text-maroon font-mono text-base">M</td>
-                        <td class="p-4 text-gray-300">50 cm</td>
-                        <td class="p-4 text-gray-300">70 cm</td>
-                        <td class="p-4 text-gray-400 text-xs">BB 55 - 65 kg | TB 160 - 170 cm</td>
-                    </tr>
-                    <tr class="hover:bg-neutral-900/50 transition">
-                        <td class="p-4 font-bold text-maroon font-mono text-base">L</td>
-                        <td class="p-4 text-gray-300">52 cm</td>
-                        <td class="p-4 text-gray-300">72 cm</td>
-                        <td class="p-4 text-gray-400 text-xs">BB 65 - 75 kg | TB 165 - 175 cm</td>
-                    </tr>
-                    <tr class="hover:bg-neutral-900/50 transition">
-                        <td class="p-4 font-bold text-maroon font-mono text-base">XL</td>
-                        <td class="p-4 text-gray-300">54 cm</td>
-                        <td class="p-4 text-gray-300">74 cm</td>
-                        <td class="p-4 text-gray-400 text-xs">BB 75 - 85 kg | TB 170 - 180 cm</td>
-                    </tr>
-                    <tr class="hover:bg-neutral-900/50 transition">
-                        <td class="p-4 font-bold text-maroon font-mono text-base">XXL</td>
-                        <td class="p-4 text-gray-300">56 cm</td>
-                        <td class="p-4 text-gray-300">76 cm</td>
-                        <td class="p-4 text-gray-400 text-xs">BB 85 - 95 kg | TB 175 - 185 cm</td>
-                    </tr>
-                    <tr class="hover:bg-neutral-900/50 transition">
-                        <td class="p-4 font-bold text-maroon font-mono text-base">3XL</td>
-                        <td class="p-4 text-gray-300">58 cm</td>
-                        <td class="p-4 text-gray-300">78 cm</td>
-                        <td class="p-4 text-gray-400 text-xs">BB > 95 kg | TB > 180 cm</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="mt-4 pt-4 border-t border-gray-800 text-center">
-            <p class="text-xs text-gray-500 italic">*Lebar dada diukur dari ketiak kiri ke ketiak kanan. Panjang diukur dari bahu ke bawah.</p>
-        </div>
-    </div>
-</section>
-
-    <!-- 7 Step Pre-Order Flow -->
-    <section class="max-w-7xl mx-auto px-6 py-24 border-t border-neutral-800/60" id="alur">
-        <div class="text-center max-w-2xl mx-auto mb-16">
-            <span class="text-xs font-bold uppercase tracking-widest text-maroon block mb-1">// Production Standard</span>
-            <h2 class="font-display text-4xl font-bold uppercase tracking-wide">
-                7 TAHAPAN <span class="text-maroon italic">PRODUKSI PO</span>
-            </h2>
-            <p class="text-neutral-400 text-xs md:text-sm mt-2">Transparansi penuh dari tahap validasi desain hingga pengiriman paket.</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-card border border-neutral-800 p-6 rounded-2xl relative overflow-hidden group hover:border-maroon/60 transition duration-300">
-                <span class="font-display text-6xl font-bold text-neutral-800/30 absolute -right-2 -bottom-2 group-hover:text-maroon/20 transition">01</span>
-                <span class="text-[10px] font-bold text-maroon uppercase tracking-widest">Tahap 01</span>
-                <h4 class="font-bold text-sm mt-1 text-white uppercase">Design Validation</h4>
-                <p class="text-neutral-400 text-xs mt-2 leading-relaxed">Pengecekan mock-up, tata letak logo, nomor punggung, dan size chart.</p>
-            </div>
-
-            <div class="bg-card border border-neutral-800 p-6 rounded-2xl relative overflow-hidden group hover:border-maroon/60 transition duration-300">
-                <span class="font-display text-6xl font-bold text-neutral-800/30 absolute -right-2 -bottom-2 group-hover:text-maroon/20 transition">02</span>
-                <span class="text-[10px] font-bold text-maroon uppercase tracking-widest">Tahap 02</span>
-                <h4 class="font-bold text-sm mt-1 text-white uppercase">Payment Confirmed</h4>
-                <p class="text-neutral-400 text-xs mt-2 leading-relaxed">Konfirmasi DP masuk dan antrean bahan kain resmi dibuka.</p>
-            </div>
-
-            <div class="bg-card border border-neutral-800 p-6 rounded-2xl relative overflow-hidden group hover:border-maroon/60 transition duration-300">
-                <span class="font-display text-6xl font-bold text-neutral-800/30 absolute -right-2 -bottom-2 group-hover:text-maroon/20 transition">03</span>
-                <span class="text-[10px] font-bold text-maroon uppercase tracking-widest">Tahap 03</span>
-                <h4 class="font-bold text-sm mt-1 text-white uppercase">Sublim Printing</h4>
-                <p class="text-neutral-400 text-xs mt-2 leading-relaxed">Pencetakan tinta sublimasi ke kertas transfer lalu di-press ke kain high-temp.</p>
-            </div>
-
-            <div class="bg-card border border-neutral-800 p-6 rounded-2xl relative overflow-hidden group hover:border-maroon/60 transition duration-300">
-                <span class="font-display text-6xl font-bold text-neutral-800/30 absolute -right-2 -bottom-2 group-hover:text-maroon/20 transition">04</span>
-                <span class="text-[10px] font-bold text-maroon uppercase tracking-widest">Tahap 04</span>
-                <h4 class="font-bold text-sm mt-1 text-white uppercase">Cutting & Sewing</h4>
-                <p class="text-neutral-400 text-xs mt-2 leading-relaxed">Pemotongan pola presisi dan penjahitan benang ganda standar apparel.</p>
-            </div>
-
-            <div class="bg-card border border-neutral-800 p-6 rounded-2xl relative overflow-hidden group hover:border-maroon/60 transition duration-300">
-                <span class="font-display text-6xl font-bold text-neutral-800/30 absolute -right-2 -bottom-2 group-hover:text-maroon/20 transition">05</span>
-                <span class="text-[10px] font-bold text-maroon uppercase tracking-widest">Tahap 05</span>
-                <h4 class="font-bold text-sm mt-1 text-white uppercase">Quality Control</h4>
-                <p class="text-neutral-400 text-xs mt-2 leading-relaxed">Pemeriksaan kualitas jahitan, kecocokan nama, dan ukuran per jersey.</p>
-            </div>
-
-            <div class="bg-card border border-neutral-800 p-6 rounded-2xl relative overflow-hidden group hover:border-maroon/60 transition duration-300">
-                <span class="font-display text-6xl font-bold text-neutral-800/30 absolute -right-2 -bottom-2 group-hover:text-maroon/20 transition">06</span>
-                <span class="text-[10px] font-bold text-maroon uppercase tracking-widest">Tahap 06</span>
-                <h4 class="font-bold text-sm mt-1 text-white uppercase">Packing</h4>
-                <p class="text-neutral-400 text-xs mt-2 leading-relaxed">Pembersihan sisa benang dan pengemasan ke plastik ziplock eksklusif.</p>
-            </div>
-
-            <div class="bg-maroon/10 border border-maroon/40 p-6 rounded-2xl lg:col-span-2 relative overflow-hidden group">
-                <span class="font-display text-6xl font-bold text-maroon/20 absolute -right-2 -bottom-2">07</span>
-                <span class="text-[10px] font-bold text-maroon uppercase tracking-widest">Tahap Final</span>
-                <h4 class="font-bold text-sm mt-1 text-white uppercase">Ready to Ship</h4>
-                <p class="text-neutral-300 text-xs mt-2 leading-relaxed">Pelunasan tagihan sisa dan pengiriman paket via kurir pilihan pemesan.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Pricing Calculator Section -->
-    <section class="max-w-4xl mx-auto px-6 py-24 border-t border-neutral-800/60" id="kalkulator">
-        <div class="bg-card border border-neutral-800 rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden">
-            <div class="text-center mb-10">
-                <span class="text-xs font-bold uppercase tracking-widest text-maroon block mb-1">// Instant Estimator</span>
-                <h3 class="font-display text-3xl md:text-4xl font-bold uppercase tracking-wide">KALKULATOR HARGA & ORDER</h3>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">Pilih Model Jersey</label>
-                    <select id="produk" class="w-full bg-dark border border-neutral-700 text-white rounded-xl px-4 py-3.5 focus:outline-none focus:border-maroon transition text-xs font-semibold">
-                        <?php if(isset($products) && count($products) > 0): ?>
-                            <?php foreach($products as $p): ?>
-                                <option value="<?php echo e($p->base_price); ?>"><?php echo e($p->product_name); ?> - Rp <?php echo e(number_format($p->base_price, 0, ',', '.')); ?></option>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <option value="0">Tidak ada produk tersedia</option>
-                        <?php endif; ?>
-                    </select>
+                    <div class="pt-5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-ink-muted">
+                        <div class="flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-brand-text shrink-0"></span>
+                            <span>Gratis custom logo &amp; nameset</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-brand-text shrink-0"></span>
+                            <span>Bebas campur ukuran</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-brand-text shrink-0"></span>
+                            <span>DP 50% untuk mulai produksi</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">Jumlah Order (Min. 6 Pcs)</label>
-                    <input type="number" id="jumlah" min="6" value="12" class="w-full bg-dark border border-neutral-700 text-white rounded-xl px-4 py-3.5 focus:outline-none focus:border-maroon transition text-xs font-bold">
-                </div>
-            </div>
+                <!-- Ringkasan Estimasi -->
+                <div class="lg:col-span-5 bg-obsidian border border-white/10 border-t-2 border-t-brand rounded-lg p-6 sm:p-8 flex flex-col justify-between gap-8">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400 pb-4 border-b border-white/10">
+                            Ringkasan Pesanan
+                        </p>
 
-            <div class="mt-8 bg-dark p-6 rounded-2xl border border-neutral-800 flex flex-col md:flex-row justify-between items-center gap-6">
-                <div class="text-center md:text-left">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-neutral-500">Estimasi Total Biaya</p>
-                    <p class="font-display text-4xl font-bold text-maroon mt-1" id="total_harga">Rp 0</p>
+                        <dl class="mt-5 space-y-3.5 text-sm">
+                            <div class="flex justify-between gap-4">
+                                <dt class="text-zinc-400">Model</dt>
+                                <dd id="summary_product" class="font-semibold text-white text-right">-</dd>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <dt class="text-zinc-400">Harga Satuan</dt>
+                                <dd id="summary_unit_price" class="font-semibold text-white tabular-nums">Rp 0</dd>
+                            </div>
+                            <div class="flex justify-between gap-4">
+                                <dt class="text-zinc-400">Jumlah</dt>
+                                <dd id="summary_qty" class="font-semibold text-white tabular-nums">12 pcs</dd>
+                            </div>
+                        </dl>
+
+                        <div class="mt-6 pt-6 border-t border-white/10">
+                            <p class="text-[11px] uppercase tracking-[0.18em] text-zinc-400">Estimasi Total</p>
+                            <p id="total_harga" class="font-display text-4xl sm:text-5xl font-bold text-white tracking-tight mt-1 tabular-nums">
+                                Rp 0
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <button type="button" onclick="pesanWa()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-4 px-6 rounded-md font-bold text-xs uppercase tracking-[0.15em] transition flex items-center justify-center gap-2.5 cursor-pointer">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                            <span>Konsultasi &amp; Order via WhatsApp</span>
+                        </button>
+                        <p class="text-[11px] text-zinc-500 text-center">
+                            Harga final dapat menyesuaikan tambahan lengan panjang atau celana.
+                        </p>
+                    </div>
                 </div>
-                <button onclick="pesanWa()" class="w-full md:w-auto bg-emerald-600 hover:bg-emerald-500 text-white px-8 py-4 rounded-xl font-extrabold text-xs uppercase tracking-widest transition duration-300 flex items-center justify-center gap-2 shadow-lg">
-                    Konsultasi & Order via WhatsApp
-                </button>
             </div>
         </div>
     </section>
 
     <!-- Modal Detail Produk -->
-    <div id="productModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-card border border-neutral-800 rounded-3xl max-w-lg w-full p-6 md:p-8 relative shadow-2xl">
-            <button onclick="tutupModal()" class="absolute top-5 right-5 text-neutral-400 hover:text-white font-bold text-2xl">&times;</button>
-            
-            <div id="modalImageContainer" class="aspect-[4/3] bg-neutral-900 rounded-2xl mb-6 flex items-center justify-center border border-neutral-800 overflow-hidden">
-                <!-- Foto dimuat dinamis via JS -->
+    <div id="productModal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-panel text-white border border-white/15 rounded-lg max-w-2xl w-full overflow-hidden shadow-2xl relative grid grid-cols-1 md:grid-cols-2">
+            <button type="button" onclick="tutupModal()" aria-label="Tutup detail produk" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-obsidian/90 hover:bg-obsidian border border-white/15 text-white flex items-center justify-center font-bold cursor-pointer">
+                &times;
+            </button>
+
+            <div id="modalImageContainer" class="aspect-[4/5] md:aspect-auto bg-zinc-900 flex items-center justify-center overflow-hidden">
+                <!-- Diisi dinamis via DOM API -->
             </div>
 
-            <h3 id="modalTitle" class="font-display text-2xl font-bold uppercase tracking-wide text-white mb-1">Nama Produk</h3>
-            <p id="modalPrice" class="font-display text-2xl font-bold text-maroon mb-6">Rp 0</p>
-            
-            <div class="border-t border-neutral-800 pt-4 mb-6 space-y-2.5 text-xs text-neutral-300">
-                <p class="flex justify-between"><strong class="text-neutral-500 uppercase">Bahan Utama:</strong> <span>Drifit Airflow Premium</span></p>
-                <p class="flex justify-between"><strong class="text-neutral-500 uppercase">Metode Cetak:</strong> <span>Fullprint Sublimasi HD</span></p>
-                <p class="flex justify-between"><strong class="text-neutral-500 uppercase">Min. Order:</strong> <span>6 Pcs (Bisa Campur Size)</span></p>
-                <p class="flex justify-between"><strong class="text-neutral-500 uppercase">Bonus:</strong> <span>Free Custom Logo & Nameset</span></p>
-            </div>
+            <div class="p-6 sm:p-7 flex flex-col justify-between gap-6">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-text mb-1">Spesifikasi Jersey</p>
+                    <h3 id="modalTitle" class="font-display text-3xl font-bold uppercase tracking-tight text-white leading-tight">Nama Produk</h3>
+                    <p id="modalPrice" class="font-display text-2xl font-bold text-white mt-2">Rp 0</p>
 
-            <div class="flex gap-3">
-                <button onclick="tutupModal()" class="w-1/2 bg-neutral-800 hover:bg-neutral-700 py-3.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition">Tutup</button>
-                <a href="#kalkulator" onclick="tutupModal()" class="w-1/2 bg-maroon hover:bg-maroon-light text-center py-3.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition">Order Sekarang</a>
-            </div>
-        </div>
-    </div>
+                    <dl class="mt-5 pt-5 border-t border-white/10 space-y-2.5 text-xs">
+                        <div class="flex justify-between gap-4">
+                            <dt class="text-zinc-400">Bahan</dt>
+                            <dd class="font-semibold text-white text-right">Drifit Airflow Anti-UV</dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <dt class="text-zinc-400">Cetak</dt>
+                            <dd class="font-semibold text-white text-right">Fullprint Sublimasi HD</dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <dt class="text-zinc-400">Minimal Order</dt>
+                            <dd class="font-semibold text-white text-right">6 Pcs (Bebas Campur Size)</dd>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <dt class="text-zinc-400">Termasuk</dt>
+                            <dd class="font-semibold text-white text-right">Custom Logo, Nama &amp; Nomor</dd>
+                        </div>
+                    </dl>
+                </div>
 
-    <!-- Footer Section -->
-<footer class="bg-black border-t border-neutral-800 text-gray-400 py-12">
-    <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-        
-        <!-- Kolom 1: Tentang Brand -->
-        <div>
-            <h3 class="text-xl font-extrabold italic tracking-widest text-white mb-3">
-                <span class="text-maroon">ABS</span> APPAREL
-            </h3>
-            <p class="text-xs text-gray-400 leading-relaxed">
-                Pusat pembuatan jersey custom pre-order berkualitas tinggi dengan desain eksklusif dan material pilihan terbaik.
-            </p>
-        </div>
-
-        <!-- Kolom 2: Kontak & Media Sosial (Bisa Dipencet) -->
-        <div>
-            <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 border-b border-neutral-800 pb-2">Hubungi Kami</h4>
-            <ul class="space-y-3 text-xs">
-                <!-- WhatsApp Link (Ganti nomor di belakang wa.me/ dengan nomor HP kamu, awalin pakai 62 tanpa angka 0 di depan) -->
-                <li>
-                    <a href="https://wa.me/628131850077?text=Halo%20ABS%20Apparel,%20saya%20ingin%20tanya%20pemesanan%20jersey" 
-                       target="_blank" 
-                       class="flex items-center gap-2.5 hover:text-white transition group">
-                        <span class="p-2 bg-neutral-900 border border-neutral-800 rounded-lg text-emerald-400 group-hover:border-emerald-500 transition">
-                            <!-- Icon WhatsApp -->
-                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-                        </span>
-                        <span>+62 812-3456-7890</span>
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="tutupModal()" class="w-1/3 border border-white/20 hover:border-white py-3 rounded-md font-bold text-xs uppercase tracking-wider text-zinc-200 transition cursor-pointer">
+                        Tutup
+                    </button>
+                    <a id="modalOrderBtn" href="#kalkulator" class="w-2/3 bg-brand hover:bg-brand-hover text-white text-center py-3 rounded-md font-bold text-xs uppercase tracking-wider transition">
+                        Hitung di Kalkulator
                     </a>
-                </li>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                <!-- Instagram Link (Ganti username/link dengan IG kamu) -->
-                <li>
-                    <a href="https://instagram.com/abs.apparels" 
-                       target="_blank" 
-                       class="flex items-center gap-2.5 hover:text-white transition group">
-                        <span class="p-2 bg-neutral-900 border border-neutral-800 rounded-lg text-pink-400 group-hover:border-pink-500 transition">
-                            <!-- Icon Instagram -->
-                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-                        </span>
-                        <span>@abs.apparels</span>
+    <!-- Footer -->
+    <footer class="bg-obsidian text-zinc-400 border-t border-white/10 mt-auto">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
+            <div class="md:col-span-4 space-y-3">
+                <div class="flex items-center gap-3">
+                    <img src="{{ asset('images/logo-abs.png') }}" alt="ABS Apparel" class="h-8 w-auto object-contain">
+                    <span class="font-display text-2xl font-bold tracking-[0.12em] uppercase text-white">ABS Apparel</span>
+                </div>
+                <p class="text-xs leading-relaxed text-zinc-400 max-w-xs">
+                    Workshop pembuatan jersey custom pre-order untuk tim futsal, sepak bola, basket, dan komunitas olahraga.
+                </p>
+            </div>
+
+            <div class="md:col-span-2">
+                <h4 class="text-xs font-bold uppercase tracking-[0.16em] text-white mb-4">Navigasi</h4>
+                <ul class="space-y-2.5 text-xs">
+                    <li><a href="#katalog" class="hover:text-white transition">Katalog Jersey</a></li>
+                    <li><a href="#size-chart" class="hover:text-white transition">Size Chart</a></li>
+                    <li><a href="#alur" class="hover:text-white transition">Alur Produksi</a></li>
+                    <li><a href="#kalkulator" class="hover:text-white transition">Kalkulator Harga</a></li>
+                    <li><a href="{{ route('tracking') }}" class="hover:text-white transition">Lacak Pesanan</a></li>
+                </ul>
+            </div>
+
+            <div class="md:col-span-3">
+                <h4 class="text-xs font-bold uppercase tracking-[0.16em] text-white mb-4">Kontak</h4>
+                <ul class="space-y-3 text-xs">
+                    <li>
+                        <a href="https://wa.me/628131850077?text=Halo%20ABS%20Apparel,%20saya%20ingin%20tanya%20pemesanan%20jersey"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2.5 hover:text-white transition">
+                            <span class="text-zinc-400">WhatsApp:</span>
+                            <span class="font-semibold text-white">+62 813-1850-077</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://instagram.com/abs.apparels"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="inline-flex items-center gap-2.5 hover:text-white transition">
+                            <span class="text-zinc-400">Instagram:</span>
+                            <span class="font-semibold text-white">@abs.apparels</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="md:col-span-3">
+                <h4 class="text-xs font-bold uppercase tracking-[0.16em] text-white mb-4">Workshop &amp; Store</h4>
+                <p class="text-xs leading-relaxed text-zinc-400">
+                    Jalan Permata Raya Blok G1 No.25 TM Royal 1, RT.004/RW.016, Tanah Tinggi, Kec. Tangerang, Kota Tangerang, Banten 15141
+                </p>
+                <a href="https://maps.app.goo.gl/iNtNxGLKTgUUwARQ9"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 text-xs font-semibold text-white hover:text-brand-text underline underline-offset-4 mt-3 transition">
+                    <span>Buka di Google Maps</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+            </div>
+        </div>
+
+        <div class="border-t border-white/10">
+            <div class="max-w-7xl mx-auto px-5 sm:px-8 py-5 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-zinc-500">
+                <p>&copy; {{ date('Y') }} ABS Apparel. All rights reserved.</p>
+                <p>
+                    Developed by
+                    <a href="https://instagram.com/radtyds"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="font-semibold text-zinc-300 hover:text-white underline underline-offset-4 transition">
+                        @radtyds
                     </a>
-                </li>
-            </ul>
+                </p>
+            </div>
         </div>
+    </footer>
+@endsection
 
-        <!-- Kolom 3: Lokasi / Alamat (Bisa Dipencet Buka Google Maps) -->
-        <div>
-            <h4 class="text-sm font-bold text-white uppercase tracking-wider mb-4 border-b border-neutral-800 pb-2">Lokasi Workshop / Store</h4>
-            <!-- Link Google Maps (Ganti link href dengan titik koordinat maps kamu) -->
-            <a href="https://l.instagram.com/?u=https%3A%2F%2Fmaps.app.goo.gl%2FiNtNxGLKTgUUwARQ9%3Futm_source%3Dig%26utm_medium%3Dsocial%26utm_content%3Dlink_in_bio%26fbclid%3DPAcGRvZgJleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAadGOlEnaAg6M6L3mzziIQ9G0NXBOm0Qn81FmShx9A5W1317wy4_m-ABN4epOQ_aem_OS9MYgCquZtrL5W-lUb3Kw&e=AUAIi4emE6mSYn7g58dTzdfSvJtQMhTHCjHAJppECiSUlZAl2KPmFVkHis4Fi_unbjtDsol0m62a8EU5RtaxQ3HRbHod2adQw4yu92wegqeVTmhiEI794LcowKCGy3CDZd9M4z8" 
-               target="_blank" 
-               class="flex items-start gap-2.5 text-xs hover:text-white transition group">
-                <span class="p-2 bg-neutral-900 border border-neutral-800 rounded-lg text-red-500 group-hover:border-red-600 transition flex-shrink-0 mt-0.5">
-                    <!-- Icon Location Marker -->
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                </span>
-                <span>
-                    <strong class="text-white block mb-1">ABS Apparel Store</strong>
-                    Jalan permata raya Block G1 No.25 TM royal 1, RT.004/RW.016, Tanah Tinggi, Kec. Tangerang, Kota Tangerang, Banten 15141<br>
-                    <span class="text-[10px] text-maroon font-bold underline mt-1 block">Buka di Google Maps &rarr;</span>
-                </span>
-            </a>
-        </div>
-
-    </div>
-
-    <!-- Copyright Bawah -->
-    <div class="max-w-7xl mx-auto px-4 pt-8 border-t border-neutral-900 text-center text-xs text-neutral-500">
-        &copy; 2026 ABS Apparel. All rights reserved.
-    </div>
-</footer>
-
-    <!-- Script Logic -->
+@push('scripts')
     <script>
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const menuIconOpen = document.getElementById('menuIconOpen');
+        const menuIconClose = document.getElementById('menuIconClose');
+
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', () => {
+                const isHidden = mobileMenu.classList.toggle('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+                menuIconOpen.classList.toggle('hidden', !isHidden);
+                menuIconClose.classList.toggle('hidden', isHidden);
+            });
+
+            document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                    mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                    menuIconOpen.classList.remove('hidden');
+                    menuIconClose.classList.add('hidden');
+                });
+            });
+        }
+
+        // Pricing Calculator
+        const MIN_ORDER_QTY = 6;
         const formatRupiah = (angka) => {
-            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+            }).format(angka);
         };
 
         const produkSelect = document.getElementById('produk');
         const jumlahInput = document.getElementById('jumlah');
+        const jumlahWarning = document.getElementById('jumlah_warning');
         const totalHargaText = document.getElementById('total_harga');
+        const summaryProduct = document.getElementById('summary_product');
+        const summaryUnitPrice = document.getElementById('summary_unit_price');
+        const summaryQty = document.getElementById('summary_qty');
 
-        function hitungTotal() {
-            let harga = parseInt(produkSelect.value) || 0;
-            let jumlah = parseInt(jumlahInput.value) || 6;
-            
-            if(jumlah < 6) {
-                jumlah = 6;
-                jumlahInput.value = 6;
+        function hitungTotal(enforceMin = false) {
+            const harga = parseInt(produkSelect.value, 10) || 0;
+            const selectedOption = produkSelect.options[produkSelect.selectedIndex];
+            const namaProduk = selectedOption?.dataset?.productName || selectedOption?.text || '-';
+            const rawJumlah = parseInt(jumlahInput.value, 10);
+
+            summaryProduct.textContent = namaProduk;
+            summaryUnitPrice.textContent = formatRupiah(harga);
+
+            if (isNaN(rawJumlah) || rawJumlah < MIN_ORDER_QTY) {
+                if (enforceMin) {
+                    jumlahInput.value = MIN_ORDER_QTY;
+                    jumlahWarning.classList.add('hidden');
+                    summaryQty.textContent = `${MIN_ORDER_QTY} pcs`;
+                    totalHargaText.textContent = formatRupiah(harga * MIN_ORDER_QTY);
+                } else {
+                    jumlahWarning.classList.remove('hidden');
+                    const displayQty = rawJumlah > 0 ? rawJumlah : 0;
+                    summaryQty.textContent = `${displayQty} pcs`;
+                    totalHargaText.textContent = formatRupiah(harga * displayQty);
+                }
+                return;
             }
 
-            let total = harga * jumlah;
-            totalHargaText.innerText = formatRupiah(total);
+            jumlahWarning.classList.add('hidden');
+            summaryQty.textContent = `${rawJumlah} pcs`;
+            totalHargaText.textContent = formatRupiah(harga * rawJumlah);
         }
 
         function pesanWa() {
-            let selectedOption = produkSelect.options[produkSelect.selectedIndex];
-            let namaProduk = selectedOption ? selectedOption.text.split(' - ')[0] : 'Custom Jersey';
-            let jumlah = jumlahInput.value;
-            let total = formatRupiah(parseInt(produkSelect.value) * jumlah);
-            
-            let noWa = "628131850077"; 
-            let pesan = `Halo ABS Apparel!\n\nSaya ingin konsultasi PO Custom Jersey:\n\nProduk: *${namaProduk}*\nJumlah: *${jumlah} pcs*\nEstimasi Total: *${total}*\n\nMohon info selengkapnya mengenai proses desain dan pembayaran DP. Terima kasih!`;
-            
-            let linkWa = `https://wa.me/${noWa}?text=${encodeURIComponent(pesan)}`;
-            window.open(linkWa, '_blank');
+            const harga = parseInt(produkSelect.value, 10) || 0;
+            if (harga <= 0) {
+                alert('Belum ada produk yang tersedia di katalog.');
+                return;
+            }
+
+            let jumlah = parseInt(jumlahInput.value, 10);
+            if (isNaN(jumlah) || jumlah < MIN_ORDER_QTY) {
+                jumlah = MIN_ORDER_QTY;
+                jumlahInput.value = MIN_ORDER_QTY;
+                hitungTotal(true);
+            }
+
+            const selectedOption = produkSelect.options[produkSelect.selectedIndex];
+            const namaProduk = selectedOption?.dataset?.productName || 'Custom Jersey';
+            const total = formatRupiah(harga * jumlah);
+
+            const noWa = '628131850077';
+            const pesan = `Halo ABS Apparel!\n\nSaya ingin konsultasi PO Custom Jersey:\n\nProduk: *${namaProduk}*\nJumlah: *${jumlah} pcs*\nEstimasi Total: *${total}*\n\nMohon info selengkapnya mengenai proses desain dan pembayaran DP. Terima kasih!`;
+
+            const linkWa = `https://wa.me/${noWa}?text=${encodeURIComponent(pesan)}`;
+            window.open(linkWa, '_blank', 'noopener,noreferrer');
         }
 
-        produkSelect.addEventListener('change', hitungTotal);
-        jumlahInput.addEventListener('input', hitungTotal);
-        hitungTotal();
+        produkSelect.addEventListener('change', () => hitungTotal(false));
+        jumlahInput.addEventListener('input', () => hitungTotal(false));
+        jumlahInput.addEventListener('blur', () => hitungTotal(true));
+        jumlahInput.addEventListener('change', () => hitungTotal(true));
 
-        // Modal Logic
+        document.querySelectorAll('.qty-preset').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                jumlahInput.value = btn.dataset.qtyPreset;
+                hitungTotal(true);
+            });
+        });
+
+        hitungTotal(true);
+
+        // Product Detail Modal
         const modal = document.getElementById('productModal');
         const modalTitle = document.getElementById('modalTitle');
         const modalPrice = document.getElementById('modalPrice');
         const modalImageContainer = document.getElementById('modalImageContainer');
+        const modalOrderBtn = document.getElementById('modalOrderBtn');
+        let activeModalProductId = null;
 
-        function bukaModal(nama, harga, foto) {
-            modalTitle.innerText = nama;
-            modalPrice.innerText = "Rp " + harga + " /pcs";
-            
-            if(foto) {
-                modalImageContainer.innerHTML = `<img src="${foto}" alt="${nama}" class="w-full h-full object-cover">`;
+        function bukaModal(productId, nama, harga, foto) {
+            activeModalProductId = productId || null;
+            modalTitle.textContent = nama;
+            modalPrice.textContent = `Rp ${harga} /pcs`;
+
+            modalImageContainer.replaceChildren();
+            if (foto) {
+                const img = document.createElement('img');
+                img.src = foto;
+                img.alt = nama;
+                img.className = 'w-full h-full object-cover object-top';
+                modalImageContainer.appendChild(img);
             } else {
-                modalImageContainer.innerHTML = `<span class="font-display font-bold text-neutral-700 italic tracking-widest text-xl">ABS APPAREL</span>`;
+                const fallback = document.createElement('span');
+                fallback.className = 'font-display font-bold text-zinc-500 uppercase tracking-widest text-xl';
+                fallback.textContent = 'ABS Apparel';
+                modalImageContainer.appendChild(fallback);
             }
-            
+
             modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
         }
 
         function tutupModal() {
             modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
         }
 
-        window.onclick = function(event) {
-            if (event.target == modal) {
+        document.querySelectorAll('.product-card').forEach((card) => {
+            card.addEventListener('click', () => {
+                bukaModal(
+                    card.dataset.productId,
+                    card.dataset.productName,
+                    card.dataset.productPrice,
+                    card.dataset.productImage
+                );
+            });
+        });
+
+        modalOrderBtn.addEventListener('click', () => {
+            if (activeModalProductId) {
+                const matchOption = Array.from(produkSelect.options).find(
+                    (opt) => opt.dataset.productId === String(activeModalProductId)
+                );
+                if (matchOption) {
+                    produkSelect.selectedIndex = matchOption.index;
+                    hitungTotal(true);
+                }
+            }
+            tutupModal();
+        });
+
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
                 tutupModal();
             }
-        }
+        });
+
+        window.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal.classList.contains('hidden')) {
+                tutupModal();
+            }
+        });
     </script>
-</body>
-</html>
+@endpush
