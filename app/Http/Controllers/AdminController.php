@@ -165,12 +165,7 @@ class AdminController extends Controller
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             $imageName = time() . '_' . uniqid() . '.' . $file->extension();
-
-            $destinationPath = public_path('images/products');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0775, true);
-            }
-            $file->move($destinationPath, $imageName);
+            $this->storeUploadedPublicFile($file, 'images/products', $imageName);
         }
 
         Product::create([
@@ -230,18 +225,10 @@ class AdminController extends Controller
             $oldImage = $product->image;
             $file = $request->file('image');
             $imageName = time() . '_' . uniqid() . '.' . $file->extension();
-
-            $destinationPath = public_path('images/products');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0775, true);
-            }
-            $file->move($destinationPath, $imageName);
+            $this->storeUploadedPublicFile($file, 'images/products', $imageName);
 
             if ($oldImage && $oldImage !== $imageName) {
-                $oldPath = public_path('images/products/' . basename($oldImage));
-                if (is_file($oldPath)) {
-                    unlink($oldPath);
-                }
+                $this->deletePublicFile('images/products', basename($oldImage));
             }
         }
 
@@ -263,10 +250,7 @@ class AdminController extends Controller
         $product = Product::findOrFail($id);
 
         if ($product->image) {
-            $imagePath = public_path('images/products/' . basename($product->image));
-            if (is_file($imagePath)) {
-                unlink($imagePath);
-            }
+            $this->deletePublicFile('images/products', basename($product->image));
         }
 
         $product->delete();
@@ -291,12 +275,7 @@ class AdminController extends Controller
 
             $file = $request->file('hero_banner');
             $imageName = 'hero_banner_' . time() . '_' . uniqid() . '.' . $file->extension();
-
-            $destinationPath = public_path('images');
-            if (!file_exists($destinationPath)) {
-                mkdir($destinationPath, 0775, true);
-            }
-            $file->move($destinationPath, $imageName);
+            $this->storeUploadedPublicFile($file, 'images', $imageName);
 
             Setting::updateOrCreate(
                 ['key' => 'hero_banner'],
@@ -304,10 +283,7 @@ class AdminController extends Controller
             );
 
             if ($oldBanner && $oldBanner !== $imageName && str_starts_with(basename($oldBanner), 'hero_banner_')) {
-                $oldPath = public_path('images/' . basename($oldBanner));
-                if (is_file($oldPath)) {
-                    unlink($oldPath);
-                }
+                $this->deletePublicFile('images', basename($oldBanner));
             }
         }
 
@@ -389,5 +365,71 @@ class AdminController extends Controller
         }
 
         return [$status, $productionStep];
+    }
+
+    /**
+     * Deteksi folder public Laravel sekaligus document root cPanel (public_html)
+     * agar upload foto produk & banner selalu terbaca oleh browser di shared hosting.
+     */
+    private function resolvePublicDirs(string $relativePath): array
+    {
+        $cleanRel = ltrim(str_replace('\\', '/', $relativePath), '/');
+        $candidates = [public_path($cleanRel)];
+
+        $docRoot = $_SERVER['DOCUMENT_ROOT'] ?? null;
+        if (is_string($docRoot) && $docRoot !== '' && is_dir($docRoot)) {
+            $candidates[] = rtrim($docRoot, '/\\') . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $cleanRel);
+        }
+
+        $siblingPublicHtml = dirname(base_path()) . DIRECTORY_SEPARATOR . 'public_html';
+        if (is_dir($siblingPublicHtml)) {
+            $candidates[] = $siblingPublicHtml . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $cleanRel);
+        }
+
+        $unique = [];
+        foreach ($candidates as $dir) {
+            $realParent = realpath(dirname($dir)) ?: dirname($dir);
+            $normalized = str_replace('\\', '/', rtrim($realParent, '/\\') . '/' . basename($dir));
+            $unique[strtolower($normalized)] = $dir;
+        }
+
+        return array_values($unique);
+    }
+
+    private function storeUploadedPublicFile(\Illuminate\Http\UploadedFile $file, string $relativeDir, string $fileName): void
+    {
+        $dirs = $this->resolvePublicDirs($relativeDir);
+        $primaryDir = $dirs[0];
+
+        if (!is_dir($primaryDir)) {
+            mkdir($primaryDir, 0755, true);
+        }
+
+        $file->move($primaryDir, $fileName);
+        $primaryFile = rtrim($primaryDir, '/\\') . DIRECTORY_SEPARATOR . $fileName;
+        @chmod($primaryFile, 0644);
+
+        for ($i = 1; $i < count($dirs); $i++) {
+            $mirrorDir = $dirs[$i];
+            if (!is_dir($mirrorDir)) {
+                @mkdir($mirrorDir, 0755, true);
+            }
+            if (is_dir($mirrorDir)) {
+                $mirrorFile = rtrim($mirrorDir, '/\\') . DIRECTORY_SEPARATOR . $fileName;
+                @copy($primaryFile, $mirrorFile);
+                @chmod($mirrorFile, 0644);
+            }
+        }
+    }
+
+    private function deletePublicFile(string $relativeDir, string $fileName): void
+    {
+        $safeName = basename($fileName);
+        foreach ($this->resolvePublicDirs($relativeDir) as $dir) {
+            $target = rtrim($dir, '/\\') . DIRECTORY_SEPARATOR . $safeName;
+            if (is_file($target)) {
+                @unlink($target);
+            }
+        }
     }
 }
