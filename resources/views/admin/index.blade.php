@@ -307,7 +307,7 @@
                             <div class="flex items-center gap-3.5 min-w-0">
                                 <div class="w-16 h-20 bg-zinc-900 rounded-md overflow-hidden shrink-0 flex items-center justify-center border border-white/10">
                                     @if(!empty($p->image))
-                                        <img src="{{ asset('images/products/' . $p->image) }}" alt="{{ $p->product_name }}" class="w-full h-full object-cover object-top">
+                                        <img src="{{ asset('images/products/' . $p->image) }}?v={{ @filemtime(public_path('images/products/' . basename($p->image))) ?: 1 }}" alt="{{ $p->product_name }}" class="w-full h-full object-cover object-top">
                                     @else
                                         <span class="text-[10px] font-bold text-zinc-500 uppercase">No Img</span>
                                     @endif

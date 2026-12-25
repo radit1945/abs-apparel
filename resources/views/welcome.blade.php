@@ -370,7 +370,9 @@
                         @php
                             $cardNo = str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT);
                             $formattedPrice = number_format($p->base_price, 0, ',', '.');
-                            $productImgUrl = !empty($p->image) ? asset('images/products/' . $p->image) : '';
+                            $productImgUrl = !empty($p->image)
+                                ? asset('images/products/' . $p->image) . '?v=' . (@filemtime(public_path('images/products/' . basename($p->image))) ?: 1)
+                                : '';
                             $catLabel = $p->displayCategory();
                             $matLabel = $p->displayMaterial();
                             $descLabel = $p->displayDescription();

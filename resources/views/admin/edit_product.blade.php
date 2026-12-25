@@ -70,7 +70,7 @@
                     <label for="image" class="block text-xs font-semibold text-zinc-300 mb-1.5">Ganti Foto Jersey (Opsional, maks. 5 MB)</label>
                     @if(!empty($product->image))
                         <div class="mb-3 flex items-center gap-3">
-                            <img src="{{ asset('images/products/' . $product->image) }}" alt="{{ $product->product_name }}" class="w-16 h-20 object-cover object-top rounded-md border border-white/15">
+                            <img src="{{ asset('images/products/' . $product->image) }}?v={{ @filemtime(public_path('images/products/' . basename($product->image))) ?: 1 }}" alt="{{ $product->product_name }}" class="w-16 h-20 object-cover object-top rounded-md border border-white/15">
                             <span class="text-xs text-zinc-400">Foto saat ini ({{ $product->image }}). Biarkan kosong jika tidak diganti.</span>
                         </div>
                     @endif
