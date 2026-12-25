@@ -26,8 +26,9 @@ class AdminController extends Controller
 
         $statuses = Order::STATUSES;
         $productionSteps = Order::PRODUCTION_STEPS;
+        $categories = Product::CATEGORIES;
 
-        return view('admin.index', compact('products', 'orders', 'search', 'statuses', 'productionSteps'));
+        return view('admin.index', compact('products', 'orders', 'search', 'statuses', 'productionSteps', 'categories'));
     }
 
     // Tampilkan Form Tambah Pesanan Baru
@@ -63,14 +64,7 @@ class AdminController extends Controller
             'production_step.in'       => 'Tahapan produksi tidak valid.',
         ]);
 
-        $status = $validated['status'];
-        $productionStep = $validated['production_step'];
-
-        if ($status === Order::STATUS_COMPLETED) {
-            $productionStep = Order::lastStepKey();
-        } elseif ($productionStep === Order::lastStepKey()) {
-            $status = Order::STATUS_COMPLETED;
-        }
+        [$status, $productionStep] = $this->syncStatusAndStep($validated['status'], $validated['production_step']);
 
         Order::create([
             'order_number'    => $validated['order_number'],
@@ -86,19 +80,78 @@ class AdminController extends Controller
             ->with('success', 'Pesanan ' . $validated['order_number'] . ' berhasil disimpan! Silakan tambah pesanan berikutnya.');
     }
 
-    // Fungsi simpan produk
+    // Tampilkan Form Edit Pesanan
+    public function editOrder($id)
+    {
+        $order = Order::findOrFail($id);
+        $statuses = Order::STATUSES;
+        $productionSteps = Order::PRODUCTION_STEPS;
+
+        return view('admin.edit_order', compact('order', 'statuses', 'productionSteps'));
+    }
+
+    // Simpan Perubahan Data Pesanan
+    public function updateOrder(Request $request, $id)
+    {
+        $order = Order::findOrFail($id);
+
+        $request->merge([
+            'order_number'   => trim((string) $request->input('order_number', '')),
+            'customer_name'  => trim((string) $request->input('customer_name', '')),
+            'customer_phone' => trim((string) $request->input('customer_phone', '')),
+        ]);
+
+        $validated = $request->validate([
+            'order_number'    => ['required', 'string', 'max:100', Rule::unique('orders', 'order_number')->ignore($order->id)],
+            'customer_name'   => 'required|string|max:150',
+            'customer_phone'  => 'nullable|string|max:30',
+            'total_price'     => 'nullable|integer|min:0',
+            'status'          => ['required', Rule::in(Order::STATUSES)],
+            'production_step' => ['required', Rule::in(Order::productionStepKeys())],
+        ], [
+            'order_number.required'    => 'Nomor resi / pesanan wajib diisi.',
+            'order_number.unique'      => 'Nomor resi sudah digunakan oleh pesanan lain.',
+            'customer_name.required'   => 'Nama pelanggan wajib diisi.',
+            'status.in'                => 'Status utama tidak valid.',
+            'production_step.in'       => 'Tahapan produksi tidak valid.',
+        ]);
+
+        [$status, $productionStep] = $this->syncStatusAndStep($validated['status'], $validated['production_step']);
+
+        $order->update([
+            'order_number'    => $validated['order_number'],
+            'customer_name'   => $validated['customer_name'],
+            'customer_phone'  => ($validated['customer_phone'] ?? '') !== '' ? $validated['customer_phone'] : '-',
+            'total_price'     => $validated['total_price'] ?? 0,
+            'status'          => $status,
+            'production_step' => $productionStep,
+        ]);
+
+        return redirect()
+            ->route('admin.index')
+            ->with('success', 'Data pesanan ' . $order->order_number . ' berhasil diperbarui!');
+    }
+
+    // Fungsi simpan produk baru
     public function productsStore(Request $request)
     {
         $request->merge([
             'product_name' => trim((string) $request->input('product_name', '')),
+            'category'     => trim((string) $request->input('category', '')),
+            'material'     => trim((string) $request->input('material', '')),
+            'description'  => trim((string) $request->input('description', '')),
         ]);
 
         $validated = $request->validate([
             'product_name' => 'required|string|max:150',
+            'category'     => ['nullable', 'string', 'max:80', Rule::in(Product::CATEGORIES)],
+            'material'     => 'nullable|string|max:120',
+            'description'  => 'nullable|string|max:600',
             'base_price'   => 'required|integer|min:1000',
             'image'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ], [
             'product_name.required' => 'Nama artikel produk wajib diisi.',
+            'category.in'           => 'Kategori produk tidak valid.',
             'base_price.required'   => 'Harga dasar produk wajib diisi.',
             'base_price.integer'    => 'Harga dasar harus berupa angka bulat.',
             'base_price.min'        => 'Harga dasar minimal Rp 1.000.',
@@ -122,11 +175,86 @@ class AdminController extends Controller
 
         Product::create([
             'product_name' => $validated['product_name'],
+            'category'     => ($validated['category'] ?? '') !== '' ? $validated['category'] : null,
+            'material'     => ($validated['material'] ?? '') !== '' ? $validated['material'] : null,
+            'description'  => ($validated['description'] ?? '') !== '' ? $validated['description'] : null,
             'base_price'   => $validated['base_price'],
             'image'        => $imageName,
         ]);
 
         return redirect()->route('admin.index')->with('success', 'Produk baru berhasil ditambahkan ke katalog!');
+    }
+
+    // Tampilkan Form Edit Produk
+    public function productsEdit($id)
+    {
+        $product = Product::findOrFail($id);
+        $categories = Product::CATEGORIES;
+
+        return view('admin.edit_product', compact('product', 'categories'));
+    }
+
+    // Simpan Perubahan Produk
+    public function productsUpdate(Request $request, $id)
+    {
+        $product = Product::findOrFail($id);
+
+        $request->merge([
+            'product_name' => trim((string) $request->input('product_name', '')),
+            'category'     => trim((string) $request->input('category', '')),
+            'material'     => trim((string) $request->input('material', '')),
+            'description'  => trim((string) $request->input('description', '')),
+        ]);
+
+        $validated = $request->validate([
+            'product_name' => 'required|string|max:150',
+            'category'     => ['nullable', 'string', 'max:80', Rule::in(Product::CATEGORIES)],
+            'material'     => 'nullable|string|max:120',
+            'description'  => 'nullable|string|max:600',
+            'base_price'   => 'required|integer|min:1000',
+            'image'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+        ], [
+            'product_name.required' => 'Nama artikel produk wajib diisi.',
+            'category.in'           => 'Kategori produk tidak valid.',
+            'base_price.required'   => 'Harga dasar produk wajib diisi.',
+            'base_price.integer'    => 'Harga dasar harus berupa angka bulat.',
+            'base_price.min'        => 'Harga dasar minimal Rp 1.000.',
+            'image.image'           => 'File foto produk harus berupa gambar.',
+            'image.mimes'           => 'Format foto harus JPG, PNG, atau WEBP.',
+            'image.max'             => 'Ukuran foto produk maksimal 5 MB.',
+        ]);
+
+        $imageName = $product->image;
+
+        if ($request->hasFile('image')) {
+            $oldImage = $product->image;
+            $file = $request->file('image');
+            $imageName = time() . '_' . uniqid() . '.' . $file->extension();
+
+            $destinationPath = public_path('images/products');
+            if (!file_exists($destinationPath)) {
+                mkdir($destinationPath, 0775, true);
+            }
+            $file->move($destinationPath, $imageName);
+
+            if ($oldImage && $oldImage !== $imageName) {
+                $oldPath = public_path('images/products/' . basename($oldImage));
+                if (is_file($oldPath)) {
+                    unlink($oldPath);
+                }
+            }
+        }
+
+        $product->update([
+            'product_name' => $validated['product_name'],
+            'category'     => ($validated['category'] ?? '') !== '' ? $validated['category'] : null,
+            'material'     => ($validated['material'] ?? '') !== '' ? $validated['material'] : null,
+            'description'  => ($validated['description'] ?? '') !== '' ? $validated['description'] : null,
+            'base_price'   => $validated['base_price'],
+            'image'        => $imageName,
+        ]);
+
+        return redirect()->route('admin.index')->with('success', 'Produk "' . $product->product_name . '" berhasil diperbarui!');
     }
 
     // Fungsi hapus produk
@@ -175,7 +303,6 @@ class AdminController extends Controller
                 ['value' => $imageName]
             );
 
-            // Bersihkan file banner lama agar tidak menumpuk di public/images
             if ($oldBanner && $oldBanner !== $imageName && str_starts_with(basename($oldBanner), 'hero_banner_')) {
                 $oldPath = public_path('images/' . basename($oldBanner));
                 if (is_file($oldPath)) {
@@ -250,5 +377,17 @@ class AdminController extends Controller
         return redirect()
             ->back()
             ->with('success', 'Pesanan ' . $orderNumber . ' berhasil dihapus dari sistem.');
+    }
+
+    private function syncStatusAndStep(string $status, string $productionStep): array
+    {
+        if ($status === Order::STATUS_COMPLETED) {
+            return [$status, Order::lastStepKey()];
+        }
+        if ($productionStep === Order::lastStepKey()) {
+            return [Order::STATUS_COMPLETED, $productionStep];
+        }
+
+        return [$status, $productionStep];
     }
 }

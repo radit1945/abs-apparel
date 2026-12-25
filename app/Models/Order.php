@@ -16,41 +16,65 @@ class Order extends Model
         self::STATUS_COMPLETED,
     ];
 
+    /**
+     * Single source of truth 7 tahapan produksi PO (sinkron antara Beranda, Admin, dan Halaman Tracking).
+     */
     public const PRODUCTION_STEPS = [
         [
-            'key' => '1. Konfirmasi Pembayaran',
-            'title' => 'Konfirmasi Pembayaran',
-            'description' => 'Konfirmasi DP masuk dan antrean bahan kain resmi dibuka.',
-        ],
-        [
-            'key' => '2. Desain & Validasi Mockup',
-            'title' => 'Desain & Validasi Mockup',
+            'no' => '01',
+            'key' => '1. Design Validation',
+            'title' => 'Design Validation',
+            'subtitle' => 'Validasi Desain & Mockup',
+            'tag' => 'Pra-Produksi',
             'description' => 'Pengecekan mock-up, tata letak logo, nomor punggung, dan size chart.',
         ],
         [
-            'key' => '3. Print Sublimasi',
-            'title' => 'Print Sublimasi',
-            'description' => 'Pencetakan tinta sublimasi HD ke kertas transfer sesuai desain final.',
+            'no' => '02',
+            'key' => '2. Payment Confirmed',
+            'title' => 'Payment Confirmed',
+            'subtitle' => 'Konfirmasi DP & Antrean Kain',
+            'tag' => 'Antrean Kain',
+            'description' => 'Konfirmasi DP masuk dan antrean bahan kain resmi dibuka.',
         ],
         [
-            'key' => '4. Press & Cutting Pola',
-            'title' => 'Press & Cutting Pola',
-            'description' => 'Transfer warna ke kain dengan mesin press suhu tinggi lalu pemotongan pola presisi.',
+            'no' => '03',
+            'key' => '3. Sublim Printing',
+            'title' => 'Sublim Printing',
+            'subtitle' => 'Print & Press Sublimasi HD',
+            'tag' => 'Fullprint HD',
+            'description' => 'Pencetakan tinta sublimasi ke kertas transfer lalu di-press ke kain high-temp.',
         ],
         [
-            'key' => '5. Jahit & Obras',
-            'title' => 'Jahit & Obras',
-            'description' => 'Penjahitan rantai dan obras benang ganda standar apparel olahraga.',
+            'no' => '04',
+            'key' => '4. Cutting & Sewing',
+            'title' => 'Cutting & Sewing',
+            'subtitle' => 'Potong Pola & Jahit Rantai',
+            'tag' => 'Jahit Rantai',
+            'description' => 'Pemotongan pola presisi dan penjahitan benang ganda standar apparel.',
         ],
         [
-            'key' => '6. Quality Control (QC)',
-            'title' => 'Quality Control (QC)',
-            'description' => 'Pemeriksaan kualitas jahitan, ketajaman warna, kecocokan nama, dan ukuran per jersey.',
+            'no' => '05',
+            'key' => '5. Quality Control',
+            'title' => 'Quality Control',
+            'subtitle' => 'Inspeksi Jahitan & Ukuran',
+            'tag' => 'Inspeksi Ketat',
+            'description' => 'Pemeriksaan kualitas jahitan, kecocokan nama, dan ukuran per jersey.',
         ],
         [
-            'key' => '7. Packing & Siap Kirim',
-            'title' => 'Packing & Siap Kirim',
-            'description' => 'Pembersihan sisa benang, pengemasan ziplock eksklusif, pelunasan, dan pengiriman paket.',
+            'no' => '06',
+            'key' => '6. Packing',
+            'title' => 'Packing',
+            'subtitle' => 'Pengemasan Ziplock Eksklusif',
+            'tag' => 'Ziplock',
+            'description' => 'Pembersihan sisa benang dan pengemasan ke plastik ziplock eksklusif.',
+        ],
+        [
+            'no' => '07',
+            'key' => '7. Ready to Ship',
+            'title' => 'Ready to Ship',
+            'subtitle' => 'Pelunasan & Pengiriman Paket',
+            'tag' => 'Tahap Final',
+            'description' => 'Pelunasan tagihan sisa dan pengiriman paket via kurir pilihan pemesan.',
         ],
     ];
 
@@ -95,19 +119,23 @@ class Order extends Model
         foreach (self::PRODUCTION_STEPS as $index => $step) {
             if (
                 strcasecmp($raw, $step['key']) === 0 ||
-                strcasecmp($raw, $step['title']) === 0
+                strcasecmp($raw, $step['title']) === 0 ||
+                strcasecmp($raw, $step['subtitle']) === 0
             ) {
                 return $index;
             }
         }
 
-        // Kompatibilitas mundur untuk data lama (misal: "2. Desain Final", "4. Press & Cutting")
-        if (preg_match('/^([1-7])\b/', $raw, $matches)) {
+        // Kompatibilitas mundur untuk data lama (misal: "1. Konfirmasi Pembayaran", "4. Press & Cutting")
+        if (preg_match('/^0?([1-7])\b/', $raw, $matches)) {
             return ((int) $matches[1]) - 1;
         }
 
         foreach (self::PRODUCTION_STEPS as $index => $step) {
-            if (str_contains(strtolower($raw), strtolower($step['title']))) {
+            if (
+                str_contains(strtolower($raw), strtolower($step['title'])) ||
+                str_contains(strtolower($raw), strtolower($step['subtitle']))
+            ) {
                 return $index;
             }
         }
@@ -148,7 +176,6 @@ class Order extends Model
         return 'https://wa.me/' . $digits;
     }
 
-    // Relasi data tracking (dipertahankan untuk kompatibilitas)
     public function trackings()
     {
         return $this->hasMany(OrderTracking::class, 'order_id');

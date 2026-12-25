@@ -11,6 +11,7 @@
         $countProcessing = $ordersCollection->filter(fn ($o) => $o->status === \App\Models\Order::STATUS_PROCESSING)->count();
         $countCompleted = $ordersCollection->filter(fn ($o) => $o->status === \App\Models\Order::STATUS_COMPLETED)->count();
         $countProducts = $productsCollection->count();
+        $categoriesList = $categories ?? \App\Models\Product::CATEGORIES;
     @endphp
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
@@ -21,7 +22,7 @@
                     Dashboard Produksi &amp; Katalog
                 </h1>
                 <p class="text-xs sm:text-sm text-ink-muted mt-1">
-                    Kelola progres 7 tahapan pre-order, daftar katalog jersey, dan gambar banner utama.
+                    Kelola progres 7 tahapan pre-order, spesifikasi &amp; edit katalog jersey, serta banner utama.
                 </p>
             </div>
             <a href="{{ route('admin.orders.create') }}" class="inline-flex items-center justify-center gap-2 bg-brand hover:bg-brand-hover text-white px-4 py-2.5 rounded-md text-xs font-bold uppercase tracking-[0.12em] transition shrink-0">
@@ -83,7 +84,7 @@
             <div class="p-5 sm:p-6 border-b border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-base font-bold text-white">Daftar Pesanan Pre-Order</h2>
-                    <p class="text-xs text-ink-muted mt-0.5">Perubahan status utama dan tahapan produksi langsung tersinkronisasi ke halaman tracking pelanggan.</p>
+                    <p class="text-xs text-ink-muted mt-0.5">Status utama &amp; 7 tahapan produksi tersinkronisasi penuh antara Beranda, Admin, dan halaman Tracking.</p>
                 </div>
 
                 <!-- Form Pencarian -->
@@ -189,13 +190,18 @@
                                 </td>
 
                                 <td class="px-5 py-4 text-right whitespace-nowrap">
-                                    <form action="{{ route('admin.orders.destroy', $o->id) }}" method="POST" onsubmit="return confirm('Hapus permanen data pesanan ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-xs font-semibold text-red-300 hover:text-white bg-red-950/60 hover:bg-red-700 border border-red-800 hover:border-red-600 px-3 py-1.5 rounded-md transition cursor-pointer">
-                                            Hapus
-                                        </button>
-                                    </form>
+                                    <div class="inline-flex items-center gap-2">
+                                        <a href="{{ route('admin.orders.edit', $o->id) }}" class="text-xs font-semibold text-zinc-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 rounded-md transition">
+                                            Edit
+                                        </a>
+                                        <form action="{{ route('admin.orders.destroy', $o->id) }}" method="POST" onsubmit="return confirm('Hapus permanen data pesanan ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-xs font-semibold text-red-300 hover:text-white bg-red-950/60 hover:bg-red-700 border border-red-800 hover:border-red-600 px-3 py-1.5 rounded-md transition cursor-pointer">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -225,17 +231,36 @@
                         @csrf
                         <div>
                             <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Nama Artikel</label>
-                            <input type="text" name="product_name" value="{{ old('product_name') }}" placeholder="Contoh: Jersey Home Pro 2026" required class="w-full bg-obsidian border border-white/15 rounded-md px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-text">
+                            <input type="text" name="product_name" value="{{ old('product_name') }}" placeholder="Contoh: Jersey Setelan Pro 2026" required class="w-full bg-obsidian border border-white/15 rounded-md px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-text">
                             @error('product_name')
                                 <p class="text-xs text-red-400 mt-1">{{ $message }}</p>
                             @enderror
                         </div>
                         <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Kategori</label>
+                            <select name="category" class="w-full bg-obsidian border border-white/15 rounded-md px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-text">
+                                @foreach($categoriesList as $cat)
+                                    <option value="{{ $cat }}" class="bg-obsidian text-white" {{ old('category') === $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                                @endforeach
+                            </select>
+                            @error('category')
+                                <p class="text-xs text-red-400 mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Bahan Utama (Opsional)</label>
+                            <input type="text" name="material" value="{{ old('material') }}" placeholder="Drifit Airflow Anti-UV / Embos 3D" class="w-full bg-obsidian border border-white/15 rounded-md px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-text">
+                        </div>
+                        <div>
                             <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Harga Dasar (Rp)</label>
-                            <input type="number" name="base_price" value="{{ old('base_price') }}" min="1000" placeholder="150000" required class="w-full bg-obsidian border border-white/15 rounded-md px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-text">
+                            <input type="number" name="base_price" value="{{ old('base_price') }}" min="1000" placeholder="135000" required class="w-full bg-obsidian border border-white/15 rounded-md px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-text">
                             @error('base_price')
                                 <p class="text-xs text-red-400 mt-1">{{ $message }}</p>
                             @enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Deskripsi Singkat (Opsional)</label>
+                            <textarea name="description" rows="2" placeholder="Ringkasan kelengkapan & keunggulan produk..." class="w-full bg-obsidian border border-white/15 rounded-md px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-brand-text">{{ old('description') }}</textarea>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Foto Jersey (JPG/PNG/WEBP, maks. 5 MB)</label>
@@ -276,9 +301,9 @@
                     <span class="text-xs font-semibold text-zinc-400">{{ $countProducts }} artikel</span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[34rem] overflow-y-auto pr-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[42rem] overflow-y-auto pr-1">
                     @forelse($products as $p)
-                        <div class="border border-white/10 rounded-lg p-3.5 flex items-center justify-between gap-4 hover:border-white/25 transition bg-obsidian/70">
+                        <div class="border border-white/10 rounded-lg p-3.5 flex items-center justify-between gap-3 hover:border-white/25 transition bg-obsidian/70">
                             <div class="flex items-center gap-3.5 min-w-0">
                                 <div class="w-16 h-20 bg-zinc-900 rounded-md overflow-hidden shrink-0 flex items-center justify-center border border-white/10">
                                     @if(!empty($p->image))
@@ -288,19 +313,28 @@
                                     @endif
                                 </div>
                                 <div class="min-w-0">
+                                    <span class="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-brand/25 text-red-300 border border-brand-text/30 mb-1">
+                                        {{ $p->displayCategory() }}
+                                    </span>
                                     <h3 class="font-bold text-sm text-white truncate">{{ $p->product_name }}</h3>
+                                    <p class="text-[11px] text-zinc-400 truncate">{{ $p->displayMaterial() }}</p>
                                     <p class="font-display text-lg font-bold text-brand-text mt-0.5">
                                         Rp {{ number_format($p->base_price, 0, ',', '.') }}
                                     </p>
                                 </div>
                             </div>
-                            <form action="{{ route('admin.products.destroy', $p->id) }}" method="POST" onsubmit="return confirm('Hapus produk ini dari katalog?')" class="shrink-0">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-zinc-400 hover:text-red-400 hover:bg-red-950/50 p-2 rounded-md transition cursor-pointer" title="Hapus Produk">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                </button>
-                            </form>
+                            <div class="flex flex-col gap-1.5 shrink-0">
+                                <a href="{{ route('admin.products.edit', $p->id) }}" class="text-center text-[11px] font-semibold text-zinc-200 hover:text-white bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-md transition" title="Edit Produk">
+                                    Edit
+                                </a>
+                                <form action="{{ route('admin.products.destroy', $p->id) }}" method="POST" onsubmit="return confirm('Hapus produk ini dari katalog?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="w-full text-[11px] font-semibold text-red-400 hover:text-white bg-red-950/40 hover:bg-red-700 px-2.5 py-1.5 rounded-md transition cursor-pointer" title="Hapus Produk">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     @empty
                         <div class="sm:col-span-2 text-center text-zinc-500 text-sm py-12 border border-dashed border-white/15 rounded-lg">

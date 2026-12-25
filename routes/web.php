@@ -26,16 +26,18 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('admin.index');
     Route::post('/settings/hero-banner', [AdminController::class, 'updateHeroBanner'])->name('admin.settings.hero-banner');
 
-    // Tambah Pesanan Baru
+    // Tambah, Edit, Update Status & Hapus Pesanan
     Route::get('/tambah', [AdminController::class, 'createOrder'])->name('admin.orders.create');
     Route::post('/tambah', [AdminController::class, 'storeOrder']);
     Route::post('/orders', [AdminController::class, 'storeOrder'])->name('admin.orders.store');
-
-    // Kelola Pesanan (Update Status & Hapus)
+    Route::get('/orders/{id}/edit', [AdminController::class, 'editOrder'])->name('admin.orders.edit');
+    Route::put('/orders/{id}', [AdminController::class, 'updateOrder'])->name('admin.orders.update');
     Route::patch('/orders/{id}/status', [AdminController::class, 'updateOrderStatus'])->name('admin.orders.update-status');
     Route::delete('/orders/{id}', [AdminController::class, 'destroyOrder'])->name('admin.orders.destroy');
 
-    // Kelola Produk Katalog (Simpan & Hapus)
+    // Kelola Produk Katalog (Simpan, Edit, Update & Hapus)
     Route::post('/products', [AdminController::class, 'productsStore'])->name('admin.products.store');
+    Route::get('/products/{id}/edit', [AdminController::class, 'productsEdit'])->name('admin.products.edit');
+    Route::put('/products/{id}', [AdminController::class, 'productsUpdate'])->name('admin.products.update');
     Route::delete('/products/{id}', [AdminController::class, 'productsDestroy'])->name('admin.products.destroy');
 });

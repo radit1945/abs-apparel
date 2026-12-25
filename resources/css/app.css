@@ -6,20 +6,30 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-display: 'Barlow Condensed', 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif;
+    --font-sans: 'Montserrat', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Oswald', 'Arial Narrow', 'Segoe UI', sans-serif;
 
-    --color-brand: #991B1B;
-    --color-brand-hover: #B91C1C;
-    --color-brand-text: #EF4444;
-    --color-brand-muted: #7F1D1D;
+    /* Core ABS Apparel Editorial Palette */
+    --color-maroon: #800000;
+    --color-maroon-light: #a00000;
+    --color-maroon-dark: #500000;
+    --color-crimson: #dc2626;
 
-    --color-obsidian: #0B0B0D;
-    --color-surface: #111114;
-    --color-panel: #16161B;
-    --color-panel-hover: #1C1C22;
-    --color-ink: #F4F4F5;
-    --color-ink-muted: #A1A1AA;
+    /* Aliases (compatibility with admin & existing templates) */
+    --color-brand: #800000;
+    --color-brand-hover: #a00000;
+    --color-brand-text: #dc2626;
+    --color-brand-muted: #500000;
+
+    /* Deep Dark Surfaces */
+    --color-obsidian: #0a0a0a;
+    --color-surface: #121212;
+    --color-card: #141414;
+    --color-card-hover: #181818;
+    --color-panel: #141414;
+    --color-panel-hover: #181818;
+    --color-ink: #f5f5f5;
+    --color-ink-muted: #a3a3a3;
 }
 
 @layer base {
@@ -34,9 +44,200 @@
         background-color: var(--color-obsidian);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+        overflow-x: hidden;
     }
 }
 
 .font-display {
     font-family: var(--font-display);
+}
+
+/* Oversized Kinetic Display Headline Scale */
+.hero-display-title {
+    font-size: clamp(3rem, 8.6vw, 7rem);
+    line-height: 0.91;
+    letter-spacing: -0.015em;
+}
+
+.footer-signature-wordmark {
+    font-size: clamp(3.6rem, 15.8vw, 15rem);
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+}
+
+/* Editorial Outline / Text-Stroke Typography */
+.text-stroke-white {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.24);
+}
+
+.text-stroke-maroon {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(220, 38, 38, 0.45);
+}
+
+.text-stroke-subtle {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
+}
+
+/* Technical Sportswear Blueprint Grid */
+.bg-tech-grid {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+}
+
+.bg-tech-dots {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+/* Subtle Ambient Maroon Depth */
+.glow-maroon-soft {
+    box-shadow: 0 0 40px -10px rgba(128, 0, 0, 0.55);
+}
+
+.card-hover-maroon:hover {
+    box-shadow: 0 22px 50px -18px rgba(128, 0, 0, 0.45);
+}
+
+/* Floating Pill Navbar Scrolled State */
+.nav-pill-scrolled {
+    background-color: rgba(10, 10, 10, 0.92);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: 0 18px 45px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(128, 0, 0, 0.25);
+}
+
+/* Seamless Multi-Band Infinite Marquee */
+@keyframes marqueeLeft {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+@keyframes marqueeRight {
+    0% {
+        transform: translate3d(-50%, 0, 0);
+    }
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.marquee-wrapper {
+    display: flex;
+    overflow: hidden;
+    user-select: none;
+    mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+}
+
+.marquee-track {
+    display: flex;
+    flex-shrink: 0;
+    width: max-content;
+    will-change: transform;
+}
+
+.marquee-left {
+    animation: marqueeLeft 32s linear infinite;
+}
+
+.marquee-right {
+    animation: marqueeRight 36s linear infinite;
+}
+
+.marquee-wrapper:hover .marquee-track {
+    animation-play-state: paused;
+}
+
+/* Interactive Horizontal Carousel Helpers */
+.no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.carousel-track {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    cursor: grab;
+}
+
+.carousel-track.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+}
+
+.carousel-slide {
+    scroll-snap-align: start;
+}
+
+/* Staggered Scroll Reveal */
+.reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 80ms; }
+.reveal-delay-2 { transition-delay: 160ms; }
+.reveal-delay-3 { transition-delay: 240ms; }
+.reveal-delay-4 { transition-delay: 320ms; }
+
+/* Interactive Jersey SVG Measurement Highlight */
+.svg-measure-line {
+    transition: stroke 0.25s ease, stroke-width 0.25s ease, opacity 0.25s ease;
+}
+
+.svg-measure-pulse {
+    animation: measureFlash 0.45s ease-out;
+}
+
+@keyframes measureFlash {
+    0% {
+        opacity: 0.4;
+        transform: scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Respect Reduced Motion Preferences */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .marquee-left,
+    .marquee-right {
+        animation: none !important;
+    }
+
+    .reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+    }
+
+    .svg-measure-pulse {
+        animation: none !important;
+    }
 }
