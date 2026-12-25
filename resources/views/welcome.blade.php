@@ -153,7 +153,7 @@
     <section class="relative -mt-20 pt-36 pb-20 sm:pt-44 sm:pb-28 lg:pt-48 lg:pb-32 overflow-hidden bg-obsidian">
         <div class="absolute inset-0 z-0">
             @if(isset($heroBanner) && $heroBanner != '')
-                <img src="{{ asset('images/' . $heroBanner) }}" alt="ABS Apparel Hero Banner" class="w-full h-full object-cover object-center opacity-70 scale-[1.01]">
+                <img src="{{ asset('images/' . $heroBanner) }}?v={{ @filemtime(public_path('images/' . basename($heroBanner))) ?: 1 }}" alt="ABS Apparel Hero Banner" class="w-full h-full object-cover object-center opacity-70 scale-[1.01]">
             @else
                 <img src="{{ asset('images/hero_banner_1790086801.jpg') }}" alt="ABS Apparel Hero Banner" class="w-full h-full object-cover object-center opacity-70 scale-[1.01]">
             @endif

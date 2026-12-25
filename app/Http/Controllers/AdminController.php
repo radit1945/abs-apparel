@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
@@ -15,6 +16,21 @@ class AdminController extends Controller
     {
         $products = Product::orderBy('created_at', 'desc')->get();
         $search = trim((string) $request->input('search', ''));
+        $statusFilter = trim((string) $request->input('status', ''));
+
+        if ($statusFilter !== '' && !in_array($statusFilter, Order::STATUSES, true)) {
+            $statusFilter = '';
+        }
+
+        // Statistik KPI global (tidak ikut mengecil saat search/filter aktif)
+        $allOrders = Order::select('status')->get();
+        $stats = [
+            'total_orders' => $allOrders->count(),
+            'waiting_dp'   => $allOrders->filter(fn ($o) => ($o->status ?? Order::STATUS_WAITING_DP) === Order::STATUS_WAITING_DP)->count(),
+            'processing'   => $allOrders->filter(fn ($o) => $o->status === Order::STATUS_PROCESSING)->count(),
+            'completed'    => $allOrders->filter(fn ($o) => $o->status === Order::STATUS_COMPLETED)->count(),
+            'products'     => $products->count(),
+        ];
 
         $orders = Order::when($search !== '', function ($query) use ($search) {
             return $query->where(function ($subQuery) use ($search) {
@@ -22,13 +38,31 @@ class AdminController extends Controller
                     ->orWhere('customer_name', 'LIKE', "%{$search}%")
                     ->orWhere('customer_phone', 'LIKE', "%{$search}%");
             });
+        })->when($statusFilter !== '', function ($query) use ($statusFilter) {
+            if ($statusFilter === Order::STATUS_WAITING_DP) {
+                return $query->where(function ($subQuery) use ($statusFilter) {
+                    $subQuery->where('status', $statusFilter)->orWhereNull('status');
+                });
+            }
+            return $query->where('status', $statusFilter);
         })->orderBy('created_at', 'desc')->get();
 
         $statuses = Order::STATUSES;
         $productionSteps = Order::PRODUCTION_STEPS;
         $categories = Product::CATEGORIES;
+        $currentHeroBanner = Setting::where('key', 'hero_banner')->value('value') ?: 'hero_banner_1790086801.jpg';
 
-        return view('admin.index', compact('products', 'orders', 'search', 'statuses', 'productionSteps', 'categories'));
+        return view('admin.index', compact(
+            'products',
+            'orders',
+            'search',
+            'statusFilter',
+            'stats',
+            'statuses',
+            'productionSteps',
+            'categories',
+            'currentHeroBanner'
+        ));
     }
 
     // Tampilkan Form Tambah Pesanan Baru
@@ -57,11 +91,13 @@ class AdminController extends Controller
             'status'          => ['required', Rule::in(Order::STATUSES)],
             'production_step' => ['required', Rule::in(Order::productionStepKeys())],
         ], [
-            'order_number.required'    => 'Nomor resi / pesanan wajib diisi.',
-            'order_number.unique'      => 'Nomor resi sudah digunakan oleh pesanan lain.',
-            'customer_name.required'   => 'Nama pelanggan wajib diisi.',
-            'status.in'                => 'Status utama tidak valid.',
-            'production_step.in'       => 'Tahapan produksi tidak valid.',
+            'order_number.required'  => 'Nomor resi / pesanan wajib diisi.',
+            'order_number.unique'    => 'Nomor resi sudah digunakan oleh pesanan lain.',
+            'customer_name.required' => 'Nama pelanggan wajib diisi.',
+            'total_price.integer'    => 'Total harga harus berupa angka bulat.',
+            'total_price.min'        => 'Total harga tidak boleh bernilai negatif.',
+            'status.in'              => 'Status utama tidak valid.',
+            'production_step.in'     => 'Tahapan produksi tidak valid.',
         ]);
 
         [$status, $productionStep] = $this->syncStatusAndStep($validated['status'], $validated['production_step']);
@@ -109,11 +145,13 @@ class AdminController extends Controller
             'status'          => ['required', Rule::in(Order::STATUSES)],
             'production_step' => ['required', Rule::in(Order::productionStepKeys())],
         ], [
-            'order_number.required'    => 'Nomor resi / pesanan wajib diisi.',
-            'order_number.unique'      => 'Nomor resi sudah digunakan oleh pesanan lain.',
-            'customer_name.required'   => 'Nama pelanggan wajib diisi.',
-            'status.in'                => 'Status utama tidak valid.',
-            'production_step.in'       => 'Tahapan produksi tidak valid.',
+            'order_number.required'  => 'Nomor resi / pesanan wajib diisi.',
+            'order_number.unique'    => 'Nomor resi sudah digunakan oleh pesanan lain.',
+            'customer_name.required' => 'Nama pelanggan wajib diisi.',
+            'total_price.integer'    => 'Total harga harus berupa angka bulat.',
+            'total_price.min'        => 'Total harga tidak boleh bernilai negatif.',
+            'status.in'              => 'Status utama tidak valid.',
+            'production_step.in'     => 'Tahapan produksi tidak valid.',
         ]);
 
         [$status, $productionStep] = $this->syncStatusAndStep($validated['status'], $validated['production_step']);
@@ -364,6 +402,11 @@ class AdminController extends Controller
             return [Order::STATUS_COMPLETED, $productionStep];
         }
 
+        $stepIndex = array_search($productionStep, Order::productionStepKeys(), true);
+        if ($status === Order::STATUS_WAITING_DP && is_int($stepIndex) && $stepIndex >= 2) {
+            return [Order::STATUS_PROCESSING, $productionStep];
+        }
+
         return [$status, $productionStep];
     }
 
@@ -396,7 +439,7 @@ class AdminController extends Controller
         return array_values($unique);
     }
 
-    private function storeUploadedPublicFile(\Illuminate\Http\UploadedFile $file, string $relativeDir, string $fileName): void
+    private function storeUploadedPublicFile(UploadedFile $file, string $relativeDir, string $fileName): void
     {
         $dirs = $this->resolvePublicDirs($relativeDir);
         $primaryDir = $dirs[0];

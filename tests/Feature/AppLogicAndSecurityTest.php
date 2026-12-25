@@ -41,15 +41,20 @@ class AppLogicAndSecurityTest extends TestCase
         $this->assertGuest();
 
         $this->post('/admin/login', [
-            'email' => 'admin@absapparel.com',
+            'email' => '  Admin@absapparel.com  ',
             'password' => 'asepai123',
         ])->assertRedirect('/admin');
 
         $this->assertAuthenticatedAs($user);
-        $this->get('/admin')->assertOk();
+        $this->get('/admin')
+            ->assertOk()
+            ->assertSee('logo-abs.png')
+            ->assertSee('Banner Aktif');
 
         $this->post('/admin/logout')->assertRedirect('/admin/login');
         $this->assertGuest();
+
+        $this->get('/admin/login')->assertOk()->assertSee('logo-abs.png');
     }
 
     public function test_store_and_edit_order_persists_all_fields_and_validates(): void

@@ -20,6 +20,10 @@ class AdminAuthController extends Controller
 
     public function login(Request $request)
     {
+        $request->merge([
+            'email' => Str::lower(trim((string) $request->input('email', ''))),
+        ]);
+
         $credentials = $request->validate([
             'email'    => 'required|email',
             'password' => 'required|string',
@@ -29,7 +33,7 @@ class AdminAuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        $throttleKey = Str::transliterate(Str::lower($credentials['email']) . '|' . $request->ip());
+        $throttleKey = Str::transliterate($credentials['email'] . '|' . $request->ip());
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
